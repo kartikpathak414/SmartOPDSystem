@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Payment | SmartOPD</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 35px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #1769aa;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #687782;
+            margin-bottom: 28px;
+        }
+
+        .details {
+            background: #f4f8fc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .details p {
+            margin: 12px 0;
+        }
+
+        .fee {
+            font-size: 25px;
+            font-weight: bold;
+            color: #16834a;
+        }
+
+        .gateway {
+            border: 1px solid #dce3eb;
+            padding: 17px;
+            border-radius: 9px;
+            margin: 12px 0;
+        }
+
+        .gateway label {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .gateway input {
+            margin-right: 10px;
+        }
+
+        .pay-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            background: #1769aa;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .pay-button:hover {
+            background: #0d4f85;
+        }
+
+        .note {
+            margin-top: 20px;
+            padding: 13px;
+            background: #fff8e5;
+            border-radius: 8px;
+            color: #775b13;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Complete Your Appointment Booking</h1>
+
+    <p class="subtitle">
+        Select an available payment gateway to continue.
+    </p>
+
+    <div class="details">
+
+        <h3>Appointment Details</h3>
+
+        <p>
+            <strong>Appointment ID:</strong>
+            <span th:text="${appointment.id}"></span>
+        </p>
+
+        <p>
+            <strong>Hospital:</strong>
+            <span th:text="${hospital.name}"></span>
+        </p>
+
+        <p>
+            <strong>Department:</strong>
+            <span th:text="${appointment.department.name}"></span>
+        </p>
+
+        <p>
+            <strong>Doctor:</strong>
+            <span th:text="${appointment.doctor.fullName}"></span>
+        </p>
+
+        <p>
+            <strong>Date:</strong>
+            <span th:text="${appointment.appointmentDate}"></span>
+        </p>
+
+        <p>
+            <strong>Time:</strong>
+            <span th:text="${appointment.appointmentTime}"></span>
+        </p>
+
+        <hr>
+
+        <p><strong>Appointment Booking Fee</strong></p>
+
+        <div class="fee">
+            ₹<span th:text="${bookingFee}"></span>
+        </div>
+
+    </div>
+
+    <h3>Select Payment Gateway</h3>
+
+    <form th:action="@{/payment/appointment/{id}/order(id=${appointment.id})}"
+          method="post">
+
+        <div th:each="gateway : ${gateways}" class="gateway">
+
+            <label>
+                <input type="radio"
+                       name="gatewayId"
+                       th:value="${gateway.id}"
+                       required>
+
+                <span th:text="${gateway.provider}"></span>
+            </label>
+
+        </div>
+
+        <button type="submit" class="pay-button">
+            Continue to Secure Payment
+        </button>
+
+    </form>
+
+    <div class="note">
+        Your appointment slot is temporarily reserved for 10 minutes.
+        Your appointment will be confirmed only after the payment
+        gateway verifies your payment successfully.
+    </div>
+
+    <a th:href="@{/my-appointments}" class="back-link">
+        Back to My Appointments
+    </a>
+
+</div>
+
+</body>
+</html>

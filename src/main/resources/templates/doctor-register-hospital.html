@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Hospital - SmartOPD</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      margin: 0;
+      padding: 30px 15px;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      color: #1769aa;
+      text-align: center;
+    }
+
+    h3 {
+      margin-top: 25px;
+      color: #333;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #1769aa;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #10558d;
+    }
+
+    .message {
+      padding: 12px;
+      background: #ffe8e8;
+      color: #a00000;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    .note {
+      color: #666;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Register Your Hospital</h1>
+  <p style="text-align:center;">
+    Join SmartOPD and allow patients to book appointments online.
+  </p>
+
+  <div class="message"
+       th:if="${errorMessage}"
+       th:text="${errorMessage}">
+  </div>
+
+  <form th:action="@{/doctor/register-hospital}"
+        th:object="${hospitalForm}"
+        method="post">
+
+    <h3>Hospital Information</h3>
+
+    <input type="text" th:field="*{hospitalName}"
+           placeholder="Hospital Name" required>
+
+    <input type="text" th:field="*{address}"
+           placeholder="Hospital Address" required>
+
+    <input type="text" th:field="*{city}"
+           placeholder="City" required>
+
+    <input type="tel" th:field="*{hospitalPhone}"
+           placeholder="Hospital Phone" required>
+
+    <input type="email" th:field="*{hospitalEmail}"
+           placeholder="Hospital Email" required>
+
+    <h3>Hospital Departments</h3>
+
+    <textarea th:field="*{departmentNames}"
+              rows="4"
+              placeholder="Cardiology, Neurology, Orthopaedics, Dentistry"
+              required></textarea>
+
+    <p class="note">
+      Enter department names separated by commas.
+    </p>
+
+    <h3>Hospital Admin / Doctor Account</h3>
+
+    <input type="text" th:field="*{doctorName}"
+           placeholder="Your Full Name" required>
+
+    <input type="email" th:field="*{doctorEmail}"
+           placeholder="Your Email" required>
+
+    <input type="password" th:field="*{doctorPassword}"
+           placeholder="Create Password" required>
+
+    <p class="note">
+      Your hospital and account will remain pending until approval.
+    </p>
+
+    <button type="submit">Submit Hospital Registration</button>
+
+  </form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SmartOPD - Cashier Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f6fc;
+      color: #19365b;
+    }
+
+    header {
+      background: linear-gradient(120deg, #087f65, #20b58b);
+      color: white;
+      padding: 30px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 22px;
+    }
+
+    .welcome {
+      background: white;
+      padding: 28px;
+      border-radius: 18px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+    }
+
+    .status {
+      display: inline-block;
+      background: #e5f7ed;
+      color: #18794e;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .section-title {
+      margin: 35px 0 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      padding: 27px;
+      border-radius: 16px;
+      border: 1px solid #e6edf5;
+      border-left: 6px solid #19a67a;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #19365b;
+    }
+
+    .card p {
+      color: #65758b;
+      line-height: 1.6;
+    }
+
+    .icon {
+      font-size: 34px;
+      margin-bottom: 12px;
+    }
+
+    .logout-section {
+      margin: 35px 0;
+      text-align: center;
+    }
+
+    .logout-btn {
+      background: #e74c4c;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 40px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #c93636;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px;
+      color: #65758b;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 22px;
+      }
+
+      main {
+        margin: 20px auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>SmartOPD Cashier Dashboard</h1>
+  <p>Patient Payments and Cash Collection</p>
+</header>
+
+<main>
+
+  <section class="welcome">
+    <h2>
+      Welcome,
+      <span th:text="${staffName}">Cashier</span>!
+    </h2>
+
+    <p>
+      Hospital:
+      <strong th:text="${hospital.name}">Hospital Name</strong>
+    </p>
+
+    <p>
+      Role:
+      <strong th:text="${staffRole}">CASHIER</strong>
+    </p>
+
+    <span class="status">Account Active</span>
+  </section>
+
+  <h2 class="section-title">Cashier Operations</h2>
+
+  <section class="grid">
+
+    <div class="card">
+      <div class="icon">🧾</div>
+      <h3>Patient Billing</h3>
+      <p>Find patient invoices and check their outstanding balances.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">💵</div>
+      <h3>Collect Cash Payment</h3>
+      <p>Collect authorized cash payments against patient invoices.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">📱</div>
+      <h3>UPI Payments</h3>
+      <p>Review UPI payment status and transaction references.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">💳</div>
+      <h3>Online Payments</h3>
+      <p>Review verified online payment transactions.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">📋</div>
+      <h3>Payment History</h3>
+      <p>View previously recorded patient payments.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🖨️</div>
+      <h3>Payment Receipts</h3>
+      <p>View and print receipts for successfully recorded payments.</p>
+    </div>
+
+  </section>
+
+  <div class="logout-section">
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-btn">
+        Logout
+      </button>
+    </form>
+  </div>
+
+</main>
+
+<footer>
+  SmartOPD Hospital Management System
+</footer>
+
+</body>
+</html>

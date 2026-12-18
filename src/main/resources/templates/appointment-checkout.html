@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Secure Payment | SmartOPD</title>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 15px;
+      background: #f4f7fb;
+      font-family: Arial, sans-serif;
+      color: #263238;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 50px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+
+    h1 {
+      color: #1769aa;
+    }
+
+    .amount {
+      font-size: 32px;
+      font-weight: bold;
+      color: #16834a;
+      margin: 25px 0;
+    }
+
+    .details {
+      background: #f4f8fc;
+      padding: 15px;
+      border-radius: 9px;
+      margin: 20px 0;
+      line-height: 1.8;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #1769aa;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0d4f85;
+    }
+
+    button:disabled {
+      background: #8ca6ba;
+      cursor: not-allowed;
+    }
+
+    .message {
+      margin-top: 20px;
+      color: #687782;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Secure Appointment Payment</h1>
+
+  <div class="details">
+
+    <p>
+      <strong>Hospital:</strong>
+      <span th:text="${appointment.department.hospital.name}"></span>
+    </p>
+
+    <p>
+      <strong>Appointment ID:</strong>
+      <span th:text="${appointment.id}"></span>
+    </p>
+
+    <p>
+      <strong>Payment Reference:</strong>
+      <span th:text="${payment.id}"></span>
+    </p>
+
+    <p>
+      <strong>Currency:</strong> INR
+    </p>
+
+  </div>
+
+  <div class="amount">
+    ₹<span th:text="${payment.amount}"></span>
+  </div>
+
+  <button type="button" id="payButton">
+    Pay Securely with Razorpay
+  </button>
+
+  <p class="message" id="paymentMessage">
+    Click the button to open the secure payment window.
+  </p>
+
+  <form id="verificationForm"
+        th:action="@{/payment/appointment/verify}"
+        method="post"
+        style="display:none;">
+
+    <input type="hidden"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}">
+
+    <input type="hidden"
+           name="paymentId"
+           th:value="${payment.id}">
+
+    <input type="hidden"
+           name="razorpay_order_id"
+           id="razorpayOrderId">
+
+    <input type="hidden"
+           name="razorpay_payment_id"
+           id="razorpayPaymentId">
+
+    <input type="hidden"
+           name="razorpay_signature"
+           id="razorpaySignature">
+
+  </form>
+
+</div>
+
+<script th:inline="javascript">
+
+  // Public Razorpay key ID supplied by backend.
+  const razorpayKey =
+          /*[[${gatewayMetadata['razorpay_key_id']}]]*/ '';
+
+  // Razorpay order created by the backend.
+  const razorpayOrderId =
+          /*[[${gatewayOrder.gatewayOrderId}]]*/ '';
+
+  // Exact amount in paise supplied by backend.
+  const amountInPaise =
+          /*[[${gatewayMetadata['razorpay_amount']}]]*/ 0;
+
+  const payButton = document.getElementById("payButton");
+
+  const message = document.getElementById("paymentMessage");
+
+  payButton.addEventListener("click", function () {
+
+    if (!razorpayKey || !razorpayOrderId || !amountInPaise) {
+
+      message.textContent =
+              "Payment configuration is incomplete. Please contact the hospital.";
+
+      return;
+    }
+
+    if (!window.Razorpay) {
+
+      message.textContent =
+              "Unable to load Razorpay Checkout. Please check your internet connection.";
+
+      return;
+    }
+
+    payButton.disabled = true;
+
+    message.textContent =
+            "Opening secure payment window...";
+
+    const options = {
+
+      key: razorpayKey,
+
+      amount: Number(amountInPaise),
+
+      currency: "INR",
+
+      name: "SmartOPD",
+
+      description: "Appointment Booking Fee",
+
+      order_id: razorpayOrderId,
+
+      handler: function (response) {
+
+        document.getElementById("razorpayOrderId").value =
+                response.razorpay_order_id;
+
+        document.getElementById("razorpayPaymentId").value =
+                response.razorpay_payment_id;
+
+        document.getElementById("razorpaySignature").value =
+                response.razorpay_signature;
+
+        message.textContent =
+                "Payment received. Verifying securely with the server...";
+
+        document.getElementById("verificationForm").submit();
+      },
+
+      modal: {
+
+        ondismiss: function () {
+
+          payButton.disabled = false;
+
+          message.textContent =
+                  "Payment window closed. Your appointment is not yet confirmed. Check payment status before retrying.";
+        }
+      },
+
+      theme: {
+        color: "#1769aa"
+      }
+    };
+
+    const checkout = new Razorpay(options);
+
+    checkout.on("payment.failed", function (response) {
+
+      payButton.disabled = false;
+
+      message.textContent =
+              response.error.description ||
+              "Payment failed. Please check your payment status.";
+    });
+
+    checkout.open();
+
+  });
+
+</script>
+
+</body>
+</html>

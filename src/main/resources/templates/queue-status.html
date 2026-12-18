@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta http-equiv="refresh" content="30">
+
+  <title>Live Queue Status | SmartOPD</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fc;
+      color: #26334a;
+    }
+
+    .navbar {
+      background: white;
+      padding: 18px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    .logo span {
+      color: #14b8a6;
+    }
+
+    .navbar a {
+      text-decoration: none;
+      color: #475569;
+      margin-left: 20px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 45px auto;
+      padding: 20px;
+    }
+
+    .heading {
+      margin-bottom: 25px;
+    }
+
+    .heading h1 {
+      color: #1e3a8a;
+      margin-bottom: 8px;
+    }
+
+    .refresh-info {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .token-card {
+      background: white;
+      padding: 28px;
+      border-radius: 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+      border-left: 6px solid #6366f1;
+    }
+
+    .token-number {
+      font-size: 36px;
+      font-weight: bold;
+      color: #4f46e5;
+      margin: 15px 0;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .status-WAITING {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-IN_PROGRESS {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .status-COMPLETED {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .status-SKIPPED {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .queue-position {
+      background: #f1f5ff;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 20px;
+    }
+
+    .queue-position h3 {
+      margin: 0 0 8px;
+      color: #1e40af;
+    }
+
+    .queue-count {
+      font-size: 30px;
+      font-weight: bold;
+      color: #4f46e5;
+    }
+
+    /* WAITING TIME */
+
+    .waiting-time-card {
+      margin-top: 18px;
+      padding: 23px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e8f7f2, #eff6ff);
+      border: 1px solid #cce9df;
+    }
+
+    .waiting-time-card h3 {
+      color: #087e63;
+      margin: 0 0 12px;
+    }
+
+    .waiting-minutes {
+      font-size: 34px;
+      font-weight: bold;
+      color: #087e63;
+      margin: 10px 0;
+    }
+
+    .waiting-time-card p {
+      color: #52677d;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .estimate-note {
+      font-size: 11px;
+      color: #829ab1;
+      margin-top: 12px;
+    }
+
+    .turn-message {
+      background: #dcfce7;
+      color: #15803d;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .completed-message {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .skipped-message {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .empty {
+      background: white;
+      padding: 40px;
+      text-align: center;
+      border-radius: 18px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 12px 22px;
+      background: #2563eb;
+      color: white;
+      text-decoration: none;
+      border-radius: 9px;
+    }
+
+    @media(max-width: 600px) {
+      .navbar {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .navbar a {
+        margin: 5px;
+      }
+
+      .container {
+        margin: 20px auto;
+      }
+
+      .token-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+  <div class="logo">
+    Smart<span>OPD</span>
+  </div>
+
+  <nav>
+    <a th:href="@{/dashboard}">Dashboard</a>
+    <a th:href="@{/book-appointment}">Book Appointment</a>
+    <a th:href="@{/my-appointments}">My Appointments</a>
+  </nav>
+
+</header>
+
+<div class="container">
+
+  <div class="heading">
+    <h1>My Queue Status 🎫</h1>
+    <p>Track your hospital token and estimated consultation time.</p>
+  </div>
+
+  <div class="refresh-info">
+    🔄 Queue automatically refreshes every 30 seconds.
+  </div>
+
+  <div th:if="${#lists.isEmpty(tokens)}" class="empty">
+
+    <h2>No Queue Tokens Yet</h2>
+
+    <p>Book an appointment to receive your queue token.</p>
+
+    <a th:href="@{/book-appointment}" class="back-btn">
+      Book Appointment
+    </a>
+
+  </div>
+
+  <div th:each="token : ${tokens}" class="token-card">
+
+    <h2 th:text="${token.department.name}">
+      Department
+    </h2>
+
+    <p>Your Queue Token</p>
+
+    <div class="token-number"
+         th:text="${token.tokenNumber}">
+      CAR-001
+    </div>
+
+    <p>
+      Status:
+      <span class="status"
+            th:classappend="' status-' + ${token.status}"
+            th:text="${token.status}">
+                WAITING
+            </span>
+    </p>
+
+    <!-- WAITING PATIENT -->
+
+    <div class="queue-position"
+         th:if="${token.status == 'WAITING'}">
+
+      <h3>Patients Ahead of You</h3>
+
+      <div class="queue-count"
+           th:text="${patientsAhead[token.id]}">
+        0
+      </div>
+
+      <p>
+        Number of patients currently ahead in your department's queue.
+      </p>
+
+    </div>
+
+    <!-- ESTIMATED WAITING TIME -->
+
+    <div class="waiting-time-card"
+         th:if="${token.status == 'WAITING'}">
+
+      <h3>⏳ Estimated Waiting Time</h3>
+
+      <div class="waiting-minutes"
+           th:if="${estimatedWaitingMinutes[token.id] > 0}">
+
+                <span th:text="${estimatedWaitingMinutes[token.id]}">
+                    40
+                </span>
+        minutes
+
+      </div>
+
+      <div class="waiting-minutes"
+           th:if="${estimatedWaitingMinutes[token.id] == 0}">
+        Almost your turn!
+      </div>
+
+      <p>
+        This is the estimated time remaining before your consultation.
+        Please stay near the waiting area and monitor your queue status.
+      </p>
+
+      <p class="estimate-note">
+        Estimate based on queue position and an assumed
+        average consultation duration of 10 minutes.
+        Actual waiting time may vary.
+      </p>
+
+    </div>
+
+    <!-- CURRENTLY IN PROGRESS -->
+
+    <div class="turn-message"
+         th:if="${token.status == 'IN_PROGRESS'}">
+
+      <h3>🎉 It's Your Turn!</h3>
+
+      <p>
+        The doctor is currently attending to you.
+        Please proceed to the consultation room.
+      </p>
+
+    </div>
+
+    <!-- COMPLETED -->
+
+    <div class="completed-message"
+         th:if="${token.status == 'COMPLETED'}">
+
+      <h3>✓ Consultation Completed</h3>
+
+      <p>
+        Your consultation has been marked as completed.
+      </p>
+
+    </div>
+
+    <!-- SKIPPED -->
+
+    <div class="skipped-message"
+         th:if="${token.status == 'SKIPPED'}">
+
+      <h3>Token Skipped</h3>
+
+      <p>
+        Please contact the hospital reception for assistance.
+      </p>
+
+    </div>
+
+    <p>
+      Generated:
+      <span th:text="${#temporals.format(token.createdAt, 'dd MMM yyyy, hh:mm a')}">
+                Date and Time
+            </span>
+    </p>
+
+  </div>
+
+  <a th:href="@{/dashboard}" class="back-btn">
+    Back to Dashboard
+  </a>
+
+</div>
+
+</body>
+</html>

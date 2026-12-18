@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registration Submitted - SmartOPD</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .success-container {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      text-align: center;
+      max-width: 450px;
+      margin: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .success-icon {
+      font-size: 55px;
+      color: #16a34a;
+    }
+
+    h1 {
+      color: #1769aa;
+    }
+
+    p {
+      color: #555;
+      line-height: 1.6;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 25px;
+      background: #1769aa;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="success-container">
+
+  <div class="success-icon">✓</div>
+
+  <h1>Registration Submitted!</h1>
+
+  <p th:text="${successMessage}">
+    Your hospital registration has been submitted successfully.
+  </p>
+
+  <p>
+    Our SmartOPD administration team will review your registration.
+    You can log in after your hospital and account are approved.
+  </p>
+
+  <a th:href="@{/}">Back to Home</a>
+
+</div>
+
+</body>
+</html>

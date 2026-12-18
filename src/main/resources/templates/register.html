@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Registration - SmartOPD</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<div class="register-container">
+
+  <h1>Create Your Account</h1>
+  <p>Register with SmartOPD to book appointments easily.</p>
+
+  <p th:if="${param.success}" style="color: green;">
+    Registration successful! You can now log in.
+  </p>
+
+  <p th:if="${error}" th:text="${error}" style="color: red;"></p>
+
+  <form th:action="@{/register}" th:object="${patient}" method="post">
+
+    <!-- Full Name -->
+    <input type="text"
+           th:field="*{fullName}"
+           placeholder="Full Name"
+           required>
+
+    <small th:if="${#fields.hasErrors('fullName')}"
+           th:errors="*{fullName}"
+           style="color: red;"></small>
+
+    <!-- Email -->
+    <input type="email"
+           th:field="*{email}"
+           placeholder="Email Address"
+           required>
+
+    <small th:if="${#fields.hasErrors('email')}"
+           th:errors="*{email}"
+           style="color: red;"></small>
+
+    <!-- Phone -->
+    <input type="tel"
+           th:field="*{phone}"
+           placeholder="Phone Number"
+           required>
+
+    <small th:if="${#fields.hasErrors('phone')}"
+           th:errors="*{phone}"
+           style="color: red;"></small>
+
+    <!-- Password -->
+    <input type="password"
+           th:field="*{password}"
+           placeholder="Create Password"
+           required>
+
+    <small th:if="${#fields.hasErrors('password')}"
+           th:errors="*{password}"
+           style="color: red;"></small>
+
+    <button type="submit">Register</button>
+
+  </form>
+
+  <p>Already have an account? <a href="/login">Login</a></p>
+
+</div>
+
+</body>
+</html>

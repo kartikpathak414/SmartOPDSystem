@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Upload Medical Report | SmartOPD</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 15px;
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      color: #1e293b;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #173b70;
+    }
+
+    .subtitle {
+      color: #64748b;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .patient-info {
+      background: #eff6ff;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      line-height: 1.9;
+    }
+
+    .hospital-notice {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 14px;
+      border-radius: 8px;
+      color: #115e59;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #1763c6;
+      box-shadow: 0 0 0 2px #dbeafe;
+    }
+
+    .required {
+      color: #dc2626;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 25px;
+      flex-wrap: wrap;
+    }
+
+    button, .back-button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button {
+      background: #1763c6;
+      color: white;
+    }
+
+    button:hover {
+      background: #124d9c;
+    }
+
+    .back-button {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .message {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    .error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    @media(max-width: 600px) {
+      .container {
+        padding: 22px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      button, .back-button {
+        text-align: center;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Upload Medical Report</h2>
+
+  <p class="subtitle">
+    Upload diagnostic reports, laboratory results, scans and other
+    medical documents to the patient's hospital medical history.
+  </p>
+
+  <!-- PATIENT INFORMATION -->
+
+  <div class="patient-info">
+
+    <strong>Patient:</strong>
+    <span th:text="${patient.fullName}"></span>
+    <br>
+
+    <strong>Patient ID:</strong>
+    <span th:text="${patient.id}"></span>
+    <br>
+
+    <strong>Email:</strong>
+    <span th:text="${patient.email}"></span>
+    <br>
+
+    <strong>Uploading Doctor:</strong>
+    <span th:text="${doctor.fullName}"></span>
+    <br>
+
+    <strong>Department:</strong>
+    <span th:text="${doctor.department != null
+            ? doctor.department.name : 'Not assigned'}"></span>
+
+  </div>
+
+  <div class="hospital-notice">
+
+    <strong>Hospital-wide report access</strong>
+
+    <p>
+      Approved doctors from different departments within the same
+      hospital can upload reports for this patient. Reports remain
+      associated with the uploading doctor and can be viewed by
+      authorized doctors in the same hospital.
+    </p>
+
+  </div>
+
+  <!-- SUCCESS AND ERROR MESSAGES -->
+
+  <div th:if="${success}"
+       class="message success"
+       th:text="${success}">
+  </div>
+
+  <div th:if="${error}"
+       class="message error"
+       th:text="${error}">
+  </div>
+
+  <!-- REPORT UPLOAD FORM -->
+
+  <form th:action="@{/doctor/patients/{id}/reports(id=${patient.id})}"
+        method="post"
+        enctype="multipart/form-data"
+        onsubmit="return confirm('Are you sure you want to upload this medical report?');">
+
+    <!-- SPRING SECURITY CSRF -->
+
+    <input type="hidden"
+           th:if="${_csrf != null}"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}">
+
+    <!-- REPORT NAME -->
+
+    <div class="form-group">
+
+      <label for="reportName">
+        Report Name <span class="required">*</span>
+      </label>
+
+      <input type="text"
+             id="reportName"
+             name="reportName"
+             maxlength="200"
+             placeholder="Example: Complete Blood Count"
+             required>
+
+    </div>
+
+    <!-- REPORT TYPE -->
+
+    <div class="form-group">
+
+      <label for="reportType">
+        Report Type <span class="required">*</span>
+      </label>
+
+      <select id="reportType"
+              name="reportType"
+              required>
+
+        <option value="">Select report type</option>
+        <option value="Blood Test">Blood Test</option>
+        <option value="X-Ray">X-Ray</option>
+        <option value="MRI">MRI</option>
+        <option value="CT Scan">CT Scan</option>
+        <option value="Ultrasound">Ultrasound</option>
+        <option value="ECG">ECG</option>
+        <option value="Urine Test">Urine Test</option>
+        <option value="Other">Other</option>
+
+      </select>
+
+    </div>
+
+    <!-- REPORT DATE -->
+
+    <div class="form-group">
+
+      <label for="reportDate">
+        Report Date <span class="required">*</span>
+      </label>
+
+      <input type="date"
+             id="reportDate"
+             name="reportDate"
+             required
+             th:max="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+
+    </div>
+
+    <!-- DESCRIPTION -->
+
+    <div class="form-group">
+
+      <label for="description">
+        Description
+      </label>
+
+      <textarea id="description"
+                name="description"
+                maxlength="3000"
+                placeholder="Enter report details, observations or findings..."></textarea>
+
+    </div>
+
+    <!-- LINK MEDICAL RECORD -->
+
+    <div class="form-group">
+
+      <label for="medicalRecordId">
+        Link to Medical Record (Optional)
+      </label>
+
+      <select id="medicalRecordId"
+              name="medicalRecordId">
+
+        <option value="">No medical record selected</option>
+
+        <option th:each="record : ${medicalRecords}"
+                th:value="${record.id}"
+                th:text="${'Record #' + record.id
+                            + ' | Doctor: '
+                            + (record.doctor != null
+                                ? record.doctor.fullName : 'Unknown')
+                            + ' | Date: '
+                            + #temporals.format(
+                                record.consultationDate,
+                                'dd-MM-yyyy HH:mm')}">
+        </option>
+
+      </select>
+
+      <div class="hint">
+        You can connect this report to a medical record created
+        by any department in your hospital.
+      </div>
+
+    </div>
+
+    <!-- FILE UPLOAD -->
+
+    <div class="form-group">
+
+      <label for="file">
+        Upload Report File <span class="required">*</span>
+      </label>
+
+      <input type="file"
+             id="file"
+             name="file"
+             accept=".pdf,.jpg,.jpeg,.png"
+             required>
+
+      <div class="hint">
+        Allowed formats: PDF, JPG, JPEG and PNG.
+        Maximum file size: 5 MB.
+      </div>
+
+    </div>
+
+    <p class="hint">
+      Please verify that the report belongs to the selected patient
+      before uploading it.
+    </p>
+
+    <!-- BUTTONS -->
+
+    <div class="button-group">
+
+      <button type="submit">
+        Upload Medical Report
+      </button>
+
+      <a th:href="@{/doctor/patients/{id}(id=${patient.id})}"
+         class="back-button">
+        Cancel
+      </a>
+
+    </div>
+
+  </form>
+
+</div>
+
+</body>
+</html>

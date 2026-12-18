@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SmartOPD - Patient Dashboard</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    body {
+      margin: 0;
+      background: #f1f6fc;
+      font-family: Arial, sans-serif;
+      color: #19365b;
+    }
+
+    .dashboard {
+      max-width: 1050px;
+      margin: 50px auto;
+      padding: 40px;
+    }
+
+    .welcome {
+      background: linear-gradient(120deg, #1266a8, #24a6c9);
+      color: white;
+      padding: 40px;
+      border-radius: 22px;
+      box-shadow: 0 10px 25px rgba(20, 90, 150, 0.15);
+    }
+
+    .welcome h1 {
+      font-size: 34px;
+      margin: 0 0 12px;
+    }
+
+    .welcome p {
+      font-size: 17px;
+      margin: 8px 0;
+    }
+
+    .section-title {
+      margin: 38px 0 22px;
+      font-size: 25px;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .option-card {
+      display: block;
+      text-decoration: none;
+      padding: 28px;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+      transition: 0.25s ease;
+      border: 1px solid #e6edf5;
+    }
+
+    .option-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .icon {
+      font-size: 38px;
+      margin-bottom: 15px;
+    }
+
+    .option-card h3 {
+      font-size: 21px;
+      margin: 8px 0;
+    }
+
+    .option-card p {
+      color: #65758b;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .booking {
+      border-left: 6px solid #168bd0;
+    }
+
+    .appointments {
+      border-left: 6px solid #19a67a;
+    }
+
+    .queue {
+      border-left: 6px solid #8956d8;
+    }
+
+    .profile {
+      border-left: 6px solid #e59a28;
+    }
+
+    .doctor {
+      border-left: 6px solid #e05270;
+    }
+
+    .medical-report {
+      border-left: 6px solid #087f8c;
+    }
+
+    .health-records {
+      border-left: 6px solid #2677c9;
+    }
+
+    .prescriptions {
+      border-left: 6px solid #8e5ac7;
+    }
+
+    .logout-section {
+      margin-top: 35px;
+      text-align: center;
+    }
+
+    .logout-btn {
+      background: #e74c4c;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 45px;
+      font-size: 17px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .logout-btn:hover {
+      background: #c93636;
+    }
+
+    @media (max-width: 650px) {
+      .dashboard {
+        margin: 15px auto;
+        padding: 18px;
+      }
+
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      .welcome h1 {
+        font-size: 27px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+  <div class="welcome">
+    <h1>Welcome to SmartOPD! 👋</h1>
+
+    <p>
+      Hello,
+      <strong th:text="${patientName}">Patient</strong>!
+    </p>
+
+    <p>Your healthcare journey, made simpler and smarter.</p>
+  </div>
+
+  <h2 class="section-title">What would you like to do?</h2>
+
+  <div class="options">
+
+    <a href="/book-appointment" class="option-card booking">
+      <div class="icon">📅</div>
+      <h3>Book an Appointment</h3>
+      <p>Choose your department and schedule a hospital visit.</p>
+    </a>
+
+    <a href="/my-appointments" class="option-card appointments">
+      <div class="icon">📋</div>
+      <h3>My Appointments</h3>
+      <p>View your upcoming and previously booked appointments.</p>
+    </a>
+
+    <a href="/queue-status" class="option-card queue">
+      <div class="icon">🎫</div>
+      <h3>Live OPD Queue Status</h3>
+      <p>Track your token and see how many patients are ahead.</p>
+    </a>
+
+    <a href="/profile" class="option-card profile">
+      <div class="icon">👤</div>
+      <h3>My Profile</h3>
+      <p>View and manage your personal account information.</p>
+    </a>
+
+    <a href="/doctor/dashboard" class="option-card doctor">
+      <div class="icon">👨‍⚕️</div>
+      <h3>Doctor Dashboard</h3>
+      <p>Manage department queues, call patients and complete consultations.</p>
+    </a>
+
+    <a href="/patient/medical-records" class="option-card health-records">
+      <div class="icon">📁</div>
+      <h3>My Digital Health Records</h3>
+      <p>View your consultation history, diagnoses, symptoms and medical notes.</p>
+    </a>
+
+    <a href="/patient/prescriptions" class="option-card prescriptions">
+      <div class="icon">💊</div>
+      <h3>My Prescriptions</h3>
+      <p>View medicines, dosage, frequency and instructions prescribed by your doctor.</p>
+    </a>
+
+    <a href="/patient/medical-reports" class="option-card medical-report">
+      <div class="icon">🧠</div>
+      <h3>AI Medical Report Summarizer</h3>
+      <p>Upload your medical report and understand its important findings in simple language.</p>
+    </a>
+
+  </div>
+
+  <div class="logout-section">
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-btn">
+        Logout
+      </button>
+    </form>
+  </div>
+
+</div>
+
+</body>
+</html>

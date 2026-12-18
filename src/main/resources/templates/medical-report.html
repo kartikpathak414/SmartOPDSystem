@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SmartOPD - AI Medical Report Summarizer</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    .report-container {
+      max-width: 900px;
+      margin: 45px auto;
+      padding: 20px;
+    }
+
+    .report-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .report-card {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+      margin-bottom: 25px;
+    }
+
+    .upload-area {
+      border: 2px dashed #16a6a1;
+      border-radius: 12px;
+      padding: 35px 20px;
+      text-align: center;
+      background: #f4fbfb;
+      margin: 20px 0;
+    }
+
+    .upload-area input {
+      margin-top: 15px;
+    }
+
+    .summarize-btn {
+      background: #087f8c;
+      color: white;
+      border: none;
+      padding: 13px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .summarize-btn:hover {
+      background: #066672;
+    }
+
+    .summary-box {
+      background: #f5fafa;
+      border-left: 5px solid #087f8c;
+      padding: 25px;
+      border-radius: 10px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .success-message {
+      color: #167c45;
+      background: #e9f8ef;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .error-message {
+      color: #b42318;
+      background: #fff0ee;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .medical-note {
+      background: #fff8e6;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      color: #765400;
+      font-size: 14px;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #087f8c;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="report-container">
+
+  <a th:href="@{/patient/dashboard}" class="back-link">
+    ← Back to Dashboard
+  </a>
+
+  <div class="report-header">
+    <h1>AI Medical Report Summarizer</h1>
+    <p>Understand your medical reports in simple language with Gemini AI.</p>
+  </div>
+
+  <div class="report-card">
+
+    <h2>Upload Your Medical Report</h2>
+
+    <p>
+      Upload your blood test, health checkup or other
+      text-based PDF medical report.
+    </p>
+
+    <form th:action="@{/patient/medical-reports/summarize}"
+          method="post"
+          enctype="multipart/form-data">
+
+      <div class="upload-area">
+
+        <h3>Select Your PDF Report</h3>
+
+        <p>Supported format: PDF only (maximum 5 MB)</p>
+
+        <input type="file"
+               name="file"
+               accept="application/pdf,.pdf"
+               required>
+
+      </div>
+
+      <button type="submit" class="summarize-btn">
+        Summarize My Report
+      </button>
+
+    </form>
+
+    <div th:if="${successMessage}"
+         class="success-message"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="error-message"
+         th:text="${errorMessage}">
+    </div>
+
+  </div>
+
+  <div class="report-card"
+       th:if="${summary}">
+
+    <h2>Your AI Medical Report Summary</h2>
+
+    <div class="summary-box"
+         th:text="${summary}">
+    </div>
+
+    <div class="medical-note">
+      <strong>Medical Disclaimer:</strong>
+      This AI-generated summary is for informational purposes only.
+      It is not a medical diagnosis or a substitute for professional
+      medical advice. Always discuss your report with a qualified doctor.
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

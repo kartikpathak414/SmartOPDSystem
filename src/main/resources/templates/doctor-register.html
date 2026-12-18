@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Registration - SmartOPD</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    .registration-container {
+      max-width: 520px;
+      margin: 45px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    }
+
+    .registration-container h2 {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .registration-container input,
+    .registration-container select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 17px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    .registration-container button {
+      width: 100%;
+      padding: 13px;
+      background: #087f8c;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .registration-container button:hover {
+      background: #056570;
+    }
+
+    .message {
+      padding: 10px;
+      margin-bottom: 15px;
+      border-radius: 6px;
+    }
+
+    .error {
+      background: #ffe5e5;
+      color: #b00020;
+    }
+
+    .success {
+      background: #e4f7e9;
+      color: #176b32;
+    }
+
+    .choice {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0 22px;
+    }
+
+    .choice label {
+      flex: 1;
+      padding: 13px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .choice input {
+      width: auto;
+      margin: 0 5px 0 0;
+    }
+
+    .section-title {
+      margin: 18px 0 10px;
+      color: #087f8c;
+    }
+
+    .help-text {
+      color: #666;
+      font-size: 13px;
+      margin-top: -10px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="registration-container">
+
+  <h2>Doctor Registration</h2>
+
+  <p th:if="${errorMessage}"
+     class="message error"
+     th:text="${errorMessage}"></p>
+
+  <p th:if="${successMessage}"
+     class="message success"
+     th:text="${successMessage}"></p>
+
+  <form th:action="@{/doctor/register}" method="post">
+
+    <label>Full Name</label>
+    <input type="text"
+           name="fullName"
+           placeholder="Enter your full name"
+           required>
+
+    <label>Email Address</label>
+    <input type="email"
+           name="email"
+           placeholder="Enter your email"
+           required>
+
+    <label>Password</label>
+    <input type="password"
+           name="password"
+           placeholder="Create a password"
+           minlength="8"
+           required>
+
+    <h3 class="section-title">How would you like to register?</h3>
+
+    <div class="choice">
+
+      <label>
+        <input type="radio"
+               name="registrationType"
+               value="HOSPITAL"
+               checked>
+        Join Existing Hospital
+      </label>
+
+      <label>
+        <input type="radio"
+               name="registrationType"
+               value="INDEPENDENT">
+        Independent Clinic
+      </label>
+
+    </div>
+
+    <!-- Hospital registration -->
+    <div id="hospitalSection">
+
+      <h3 class="section-title">Hospital Details</h3>
+
+      <label>Select Hospital</label>
+
+      <select id="hospitalSelect" name="hospitalId">
+        <option value="">Choose Hospital</option>
+
+        <option th:each="hospital : ${hospitals}"
+                th:value="${hospital.id}"
+                th:text="${hospital.name + ' - ' + hospital.city}">
+        </option>
+      </select>
+
+      <label>Select Department</label>
+
+      <select id="departmentSelect"
+              name="departmentId"
+              disabled>
+
+        <option value="">Select hospital first</option>
+
+      </select>
+
+    </div>
+
+    <!-- Independent clinic registration -->
+    <div id="clinicSection" style="display:none;">
+
+      <h3 class="section-title">Your Clinic Details</h3>
+
+      <label>Clinic Name</label>
+
+      <input type="text"
+             id="clinicName"
+             name="clinicName"
+             placeholder="Enter your clinic name"
+             disabled>
+
+      <label>Clinic Address</label>
+
+      <input type="text"
+             id="clinicAddress"
+             name="clinicAddress"
+             placeholder="Enter your clinic address"
+             disabled>
+
+      <p class="help-text">
+        You can register your independent clinic without
+        joining an existing hospital.
+      </p>
+
+    </div>
+
+    <button type="submit">Register as Doctor</button>
+
+  </form>
+
+  <p style="text-align:center; margin-top:20px;">
+    Already registered?
+    <a th:href="@{/login}">Login</a>
+  </p>
+
+</div>
+
+<script>
+
+  const hospitalSection =
+          document.getElementById("hospitalSection");
+
+  const clinicSection =
+          document.getElementById("clinicSection");
+
+  const hospitalSelect =
+          document.getElementById("hospitalSelect");
+
+  const departmentSelect =
+          document.getElementById("departmentSelect");
+
+  const clinicName =
+          document.getElementById("clinicName");
+
+  const clinicAddress =
+          document.getElementById("clinicAddress");
+
+  const registrationTypes =
+          document.querySelectorAll(
+                  'input[name="registrationType"]'
+          );
+
+  function updateRegistrationType() {
+
+    const selectedType =
+            document.querySelector(
+                    'input[name="registrationType"]:checked'
+            ).value;
+
+    if (selectedType === "HOSPITAL") {
+
+      hospitalSection.style.display = "block";
+      clinicSection.style.display = "none";
+
+      hospitalSelect.disabled = false;
+      hospitalSelect.required = true;
+
+      departmentSelect.required = true;
+
+      clinicName.disabled = true;
+      clinicName.required = false;
+
+      clinicAddress.disabled = true;
+      clinicAddress.required = false;
+
+    } else {
+
+      hospitalSection.style.display = "none";
+      clinicSection.style.display = "block";
+
+      hospitalSelect.disabled = true;
+      hospitalSelect.required = false;
+
+      departmentSelect.disabled = true;
+      departmentSelect.required = false;
+
+      clinicName.disabled = false;
+      clinicName.required = true;
+
+      clinicAddress.disabled = false;
+      clinicAddress.required = true;
+    }
+  }
+
+  registrationTypes.forEach(radio => {
+    radio.addEventListener("change", updateRegistrationType);
+  });
+
+  updateRegistrationType();
+
+  hospitalSelect.addEventListener("change", async function () {
+
+    const hospitalId = this.value;
+
+    departmentSelect.innerHTML =
+            '<option value="">Loading departments...</option>';
+
+    departmentSelect.disabled = true;
+
+    if (!hospitalId) {
+
+      departmentSelect.innerHTML =
+              '<option value="">Select hospital first</option>';
+
+      return;
+    }
+
+    try {
+
+      const response = await fetch(
+              `/doctor/register/departments/${hospitalId}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Could not load departments");
+      }
+
+      const departments = await response.json();
+
+      departmentSelect.innerHTML =
+              '<option value="">Choose Department</option>';
+
+      departments.forEach(department => {
+
+        const option = document.createElement("option");
+
+        option.value = department.id;
+        option.textContent = department.name;
+
+        departmentSelect.appendChild(option);
+      });
+
+      departmentSelect.disabled = departments.length === 0;
+
+      if (departments.length === 0) {
+
+        departmentSelect.innerHTML =
+                '<option value="">No departments available</option>';
+      }
+
+    } catch (error) {
+
+      departmentSelect.innerHTML =
+              '<option value="">Unable to load departments</option>';
+
+      console.error(error);
+    }
+  });
+
+</script>
+
+</body>
+</html>

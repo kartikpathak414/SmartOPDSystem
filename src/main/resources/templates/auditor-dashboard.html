@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SmartOPD - Auditor Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f6fc;
+      color: #19365b;
+    }
+
+    header {
+      background: linear-gradient(120deg, #6542a6, #9870d8);
+      color: white;
+      padding: 30px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 22px;
+    }
+
+    .welcome {
+      background: white;
+      padding: 28px;
+      border-radius: 18px;
+      margin-bottom: 30px;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.06);
+    }
+
+    .status {
+      display: inline-block;
+      background: #e5f7ed;
+      color: #18794e;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .section-title {
+      margin: 35px 0 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      padding: 27px;
+      border-radius: 16px;
+      border: 1px solid #e6edf5;
+      border-left: 6px solid #8956d8;
+      box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #19365b;
+    }
+
+    .card p {
+      color: #65758b;
+      line-height: 1.6;
+    }
+
+    .icon {
+      font-size: 34px;
+      margin-bottom: 12px;
+    }
+
+    .notice {
+      margin-top: 25px;
+      background: #f0eaff;
+      color: #54358b;
+      padding: 18px;
+      border-radius: 12px;
+      line-height: 1.6;
+    }
+
+    .logout-section {
+      margin: 35px 0;
+      text-align: center;
+    }
+
+    .logout-btn {
+      background: #e74c4c;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 40px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #c93636;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px;
+      color: #65758b;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 22px;
+      }
+
+      main {
+        margin: 20px auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>SmartOPD Auditor Dashboard</h1>
+  <p>Financial Monitoring and Audit Management</p>
+</header>
+
+<main>
+
+  <section class="welcome">
+    <h2>
+      Welcome,
+      <span th:text="${staffName}">Auditor</span>!
+    </h2>
+
+    <p>
+      Hospital:
+      <strong th:text="${hospital.name}">Hospital Name</strong>
+    </p>
+
+    <p>
+      Role:
+      <strong th:text="${staffRole}">AUDITOR</strong>
+    </p>
+
+    <span class="status">Account Active</span>
+  </section>
+
+  <h2 class="section-title">Audit and Monitoring</h2>
+
+  <section class="grid">
+
+    <div class="card">
+      <div class="icon">📊</div>
+      <h3>Financial Reports</h3>
+      <p>Review hospital income, expenses and financial summaries.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">💰</div>
+      <h3>Revenue Audit</h3>
+      <p>Review recorded revenue and payment collection records.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">📉</div>
+      <h3>Expense Audit</h3>
+      <p>Examine hospital expenses and supporting records.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🧾</div>
+      <h3>Invoice Audit</h3>
+      <p>Review patient invoices, adjustments and billing history.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">🔍</div>
+      <h3>Payment Audit</h3>
+      <p>Review cash, UPI and online payment transaction records.</p>
+    </div>
+
+    <div class="card">
+      <div class="icon">📝</div>
+      <h3>Audit Trail</h3>
+      <p>Review recorded financial activities and changes.</p>
+    </div>
+
+  </section>
+
+  <div class="notice">
+    <strong>Auditor Access:</strong>
+    This account is intended for reviewing financial information.
+    Auditors should not be able to modify invoices, record payments,
+    or delete financial transactions.
+  </div>
+
+  <div class="logout-section">
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" class="logout-btn">
+        Logout
+      </button>
+    </form>
+  </div>
+
+</main>
+
+<footer>
+  SmartOPD Hospital Management System
+</footer>
+
+</body>
+</html>

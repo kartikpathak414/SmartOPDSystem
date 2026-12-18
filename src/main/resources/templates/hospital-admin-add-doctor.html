@@ -1,0 +1,304 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Doctor | SmartOPD</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f4f7fb;
+      color: #1e293b;
+    }
+
+    .navbar {
+      background: #102a43;
+      color: white;
+      padding: 19px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand span {
+      color: #45c4b0;
+    }
+
+    .back-link {
+      color: #d8e7f3;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .back-link:hover {
+      color: white;
+    }
+
+    .page {
+      max-width: 1000px;
+      margin: 55px auto;
+      padding: 0 22px;
+    }
+
+    .intro {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      color: #0f9b8e;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .intro h1 {
+      margin: 9px 0;
+      font-size: 34px;
+      color: #102a43;
+    }
+
+    .intro p {
+      color: #64748b;
+      font-size: 15px;
+    }
+
+    .form-card {
+      background: white;
+      border-radius: 18px;
+      padding: 38px;
+      box-shadow: 0 12px 40px rgba(15, 42, 67, 0.07);
+      border: 1px solid #e8eef5;
+    }
+
+    .form-heading {
+      border-bottom: 1px solid #edf1f5;
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+    }
+
+    .form-heading h2 {
+      margin: 0 0 7px;
+      color: #102a43;
+      font-size: 21px;
+    }
+
+    .form-heading p {
+      margin: 0;
+      color: #718096;
+      font-size: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 23px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 9px;
+      color: #334155;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 14px 15px;
+      border: 1px solid #dce4ed;
+      border-radius: 9px;
+      background: #fbfdff;
+      font-size: 14px;
+      color: #1e293b;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #0f9b8e;
+      box-shadow: 0 0 0 3px rgba(15, 155, 142, 0.10);
+      background: white;
+    }
+
+    .hint {
+      color: #94a3b8;
+      font-size: 12px;
+      margin-top: 7px;
+    }
+
+    .notice {
+      background: #effaf8;
+      border: 1px solid #cceee7;
+      color: #176b61;
+      padding: 15px 17px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 28px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-top: 30px;
+      padding-top: 25px;
+      border-top: 1px solid #edf1f5;
+    }
+
+    .cancel {
+      text-decoration: none;
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .submit-btn {
+      background: #0f9b8e;
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 14px 25px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: #087e74;
+      transform: translateY(-1px);
+    }
+
+    @media(max-width: 650px) {
+      .form-card {
+        padding: 23px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      .intro h1 {
+        font-size: 27px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <div class="brand">Smart<span>OPD</span></div>
+  <a class="back-link" th:href="@{/hospital-admin/dashboard}">
+    ← Back to Dashboard
+  </a>
+</header>
+
+<main class="page">
+
+  <div class="intro">
+    <div class="eyebrow">Hospital Administration</div>
+    <h1>Add a New Doctor</h1>
+    <p>Expand your medical team by registering a doctor in your hospital.</p>
+  </div>
+
+  <div class="form-card">
+
+    <div class="form-heading">
+      <h2>Doctor Information</h2>
+      <p>Enter the details below to create an individual doctor account.</p>
+    </div>
+
+    <form th:action="@{/hospital-admin/doctors/add}" method="post">
+
+      <div class="form-grid">
+
+        <div class="field full">
+          <label for="fullName">Doctor's Full Name</label>
+          <input type="text" id="fullName" name="fullName"
+                 placeholder="e.g. Dr. Rahul Sharma"
+                 minlength="2" maxlength="100" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email"
+                 placeholder="doctor@example.com"
+                 maxlength="254" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Login Password</label>
+          <input type="password" id="password" name="password"
+                 placeholder="Create a secure password"
+                 minlength="12" required>
+          <span class="hint">Use at least 12 characters.</span>
+        </div>
+
+        <div class="field full">
+          <label for="departmentId">Medical Department</label>
+          <select id="departmentId" name="departmentId" required>
+            <option value="">Choose a department</option>
+            <option th:each="department : ${departments}"
+                    th:value="${department.id}"
+                    th:text="${department.name}">
+            </option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="notice">
+        <strong>Verification process</strong><br>
+        The new doctor's account will be created with PENDING status.
+        The doctor can log in after their verification and hospital
+        approval requirements are satisfied.
+      </div>
+
+      <div class="actions">
+        <a class="cancel"
+           th:href="@{/hospital-admin/dashboard}">
+          Cancel
+        </a>
+
+        <button type="submit" class="submit-btn">
+          Register Doctor →
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</main>
+
+</body>
+</html>

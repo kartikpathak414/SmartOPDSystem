@@ -1,0 +1,702 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>E-Prescription | SmartOPD</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 15px;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: auto;
+      background: white;
+      padding: 35px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #0f766e;
+    }
+
+    h2 {
+      color: #0f766e;
+      margin-top: 30px;
+      font-size: 21px;
+    }
+
+    h3 {
+      margin-top: 0;
+    }
+
+    .subtitle {
+      color: #64748b;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    .patient-info {
+      padding: 18px;
+      background: #ecfeff;
+      border-left: 4px solid #0d9488;
+      border-radius: 8px;
+      margin-bottom: 22px;
+    }
+
+    .patient-info p {
+      margin: 9px 0;
+    }
+
+    .hospital-notice {
+      padding: 14px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      color: #115e59;
+      margin-bottom: 22px;
+      line-height: 1.5;
+    }
+
+    .section {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 18px;
+      margin-top: 25px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 18px 0 8px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #0d9488;
+      box-shadow: 0 0 0 2px #ccfbf1;
+    }
+
+    .required {
+      color: #dc2626;
+    }
+
+    .medicine-card {
+      padding: 20px;
+      margin-top: 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .medicine-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .medicine-header h3 {
+      margin: 0;
+      color: #0f766e;
+    }
+
+    .medicine-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 18px;
+    }
+
+    .medicine-grid .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .add-button {
+      margin-top: 18px;
+      background: #0369a1;
+    }
+
+    .add-button:hover {
+      background: #075985;
+    }
+
+    .remove-button {
+      background: #dc2626;
+      padding: 9px 13px;
+      font-size: 13px;
+    }
+
+    .remove-button:hover {
+      background: #991b1b;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    button, .back-button {
+      padding: 13px 22px;
+      border: none;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    button {
+      background: #0f766e;
+      color: white;
+    }
+
+    button:hover {
+      background: #115e59;
+    }
+
+    .back-button {
+      background: #e2e8f0;
+      color: #334155;
+      display: inline-block;
+    }
+
+    .back-button:hover {
+      background: #cbd5e1;
+    }
+
+    .empty-message {
+      padding: 18px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 8px;
+      color: #9a3412;
+      line-height: 1.6;
+    }
+
+    .notice {
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .field-description {
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    @media(max-width: 600px) {
+      .container {
+        padding: 22px;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+
+      button, .back-button {
+        text-align: center;
+        width: 100%;
+      }
+
+      .medicine-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .medicine-grid .full-width {
+        grid-column: auto;
+      }
+
+      .medicine-header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Create E-Prescription</h1>
+
+  <p class="subtitle">
+    Create a complete electronic prescription containing
+    multiple medicines, diagnosis, clinical notes and follow-up details.
+  </p>
+
+  <!-- PATIENT INFORMATION -->
+
+  <div class="patient-info">
+
+    <h3>Patient Information</h3>
+
+    <p>
+      <strong>Patient ID:</strong>
+      <span th:text="${patient.id}"></span>
+    </p>
+
+    <p>
+      <strong>Name:</strong>
+      <span th:text="${patient.fullName}"></span>
+    </p>
+
+    <p>
+      <strong>Email:</strong>
+      <span th:text="${patient.email}"></span>
+    </p>
+
+    <p>
+      <strong>Prescribing Doctor:</strong>
+      <span th:text="${doctor.fullName}"></span>
+    </p>
+
+    <p>
+      <strong>Department:</strong>
+      <span th:text="${doctor.department != null
+                ? doctor.department.name : 'Not assigned'}"></span>
+    </p>
+
+    <p>
+      <strong>Hospital:</strong>
+      <span th:text="${doctor.hospital.name}"></span>
+    </p>
+
+  </div>
+
+  <div class="hospital-notice">
+
+    <strong>Cross-department medical history access</strong>
+
+    <p>
+      Approved doctors can access patient medical records
+      and prescriptions from other departments within
+      the same hospital.
+    </p>
+
+    <p>
+      Each prescription is saved separately with the
+      prescribing doctor's identity and date.
+    </p>
+
+  </div>
+
+  <!-- NO MEDICAL RECORDS -->
+
+  <div th:if="${medicalRecords == null or #lists.isEmpty(medicalRecords)}"
+       class="empty-message">
+
+    <strong>No eligible medical records found.</strong>
+
+    <p>
+      A medical record must exist before issuing an
+      e-prescription.
+    </p>
+
+    <a th:href="@{/doctor/patients/{id}(id=${patient.id})}"
+       class="back-button">
+      Back to Patient Details
+    </a>
+
+  </div>
+
+  <!-- PRESCRIPTION FORM -->
+
+  <form th:if="${medicalRecords != null and !#lists.isEmpty(medicalRecords)}"
+        th:action="@{/doctor/patients/{id}/prescriptions(id=${patient.id})}"
+        method="post"
+        onsubmit="return confirm('Are you sure you want to issue this prescription?');">
+
+    <!-- CSRF TOKEN -->
+
+    <input type="hidden"
+           th:if="${_csrf != null}"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}">
+
+    <!-- MEDICAL RECORD -->
+
+    <div class="section">
+
+      <h2>Consultation Details</h2>
+
+      <label for="medicalRecordId">
+        Medical Record <span class="required">*</span>
+      </label>
+
+      <select id="medicalRecordId"
+              name="medicalRecordId"
+              required>
+
+        <option value="">Select medical record</option>
+
+        <option th:each="record : ${medicalRecords}"
+                th:value="${record.id}"
+                th:text="${'Record #' + record.id
+                            + ' | Doctor: '
+                            + (record.doctor != null
+                                ? record.doctor.fullName : 'Unknown')
+                            + ' | Date: '
+                            + #temporals.format(
+                                record.consultationDate,
+                                'dd-MM-yyyy HH:mm')}">
+        </option>
+
+      </select>
+
+      <p class="field-description">
+        Select the consultation associated with this prescription.
+      </p>
+
+      <!-- DIAGNOSIS -->
+
+      <label for="diagnosis">Diagnosis</label>
+
+      <textarea id="diagnosis"
+                name="diagnosis"
+                maxlength="2000"
+                placeholder="Enter the patient's diagnosis..."></textarea>
+
+      <!-- CLINICAL NOTES -->
+
+      <label for="clinicalNotes">Clinical Notes</label>
+
+      <textarea id="clinicalNotes"
+                name="clinicalNotes"
+                maxlength="5000"
+                placeholder="Enter examination findings, observations and clinical notes..."></textarea>
+
+    </div>
+
+    <!-- MEDICINES -->
+
+    <div class="section">
+
+      <h2>Medicines</h2>
+
+      <p class="field-description">
+        Add all prescribed medicines below.
+        Each medicine can have its own dosage, frequency,
+        duration and instructions.
+      </p>
+
+      <div id="medicineContainer">
+
+        <!-- FIRST MEDICINE -->
+
+        <div class="medicine-card">
+
+          <div class="medicine-header">
+            <h3>Medicine 1</h3>
+          </div>
+
+          <div class="medicine-grid">
+
+            <div class="full-width">
+
+              <label>
+                Medicine Name <span class="required">*</span>
+              </label>
+
+              <input type="text"
+                     name="medicineName"
+                     maxlength="200"
+                     placeholder="Enter medicine name"
+                     required>
+
+            </div>
+
+            <div>
+
+              <label>Dosage</label>
+
+              <input type="text"
+                     name="dosage"
+                     maxlength="200"
+                     placeholder="Example: 500 mg">
+
+            </div>
+
+            <div>
+
+              <label>Frequency</label>
+
+              <input type="text"
+                     name="frequency"
+                     maxlength="200"
+                     placeholder="Example: Twice daily">
+
+            </div>
+
+            <div>
+
+              <label>Duration</label>
+
+              <input type="text"
+                     name="duration"
+                     maxlength="100"
+                     placeholder="Example: 5 days">
+
+            </div>
+
+            <div class="full-width">
+
+              <label>Medicine Instructions</label>
+
+              <textarea name="instructions"
+                        maxlength="1000"
+                        placeholder="Example: Take after meals..."></textarea>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <button type="button"
+              class="add-button"
+              onclick="addMedicine()">
+        + Add Another Medicine
+      </button>
+
+    </div>
+
+    <!-- RECOMMENDED TESTS -->
+
+    <div class="section">
+
+      <h2>Recommended Tests</h2>
+
+      <label for="recommendedTests">
+        Tests / Investigations
+      </label>
+
+      <textarea id="recommendedTests"
+                name="recommendedTests"
+                maxlength="5000"
+                placeholder="Enter recommended tests, blood tests, X-ray, MRI, CT scan, etc."></textarea>
+
+    </div>
+
+    <!-- ADDITIONAL ADVICE -->
+
+    <div class="section">
+
+      <h2>Additional Advice</h2>
+
+      <label for="advice">
+        Patient Advice
+      </label>
+
+      <textarea id="advice"
+                name="advice"
+                maxlength="5000"
+                placeholder="Enter diet, exercise, precautions and other advice..."></textarea>
+
+    </div>
+
+    <!-- FOLLOW-UP -->
+
+    <div class="section">
+
+      <h2>Follow-up Appointment</h2>
+
+      <label for="followUpDate">
+        Recommended Follow-up Date
+      </label>
+
+      <input type="date"
+             id="followUpDate"
+             name="followUpDate">
+
+    </div>
+
+    <p class="notice">
+      Please verify the diagnosis, medicine names,
+      dosages, frequencies and durations before issuing
+      the prescription.
+    </p>
+
+    <!-- BUTTONS -->
+
+    <div class="button-group">
+
+      <button type="submit">
+        Save E-Prescription
+      </button>
+
+      <a th:href="@{/doctor/patients/{id}(id=${patient.id})}"
+         class="back-button">
+        Cancel
+      </a>
+
+    </div>
+
+  </form>
+
+</div>
+
+<!-- ADD / REMOVE MEDICINES -->
+
+<script>
+
+  let medicineCount = 1;
+
+  function addMedicine() {
+
+    medicineCount++;
+
+    const container = document.getElementById("medicineContainer");
+
+    const medicineCard = document.createElement("div");
+
+    medicineCard.className = "medicine-card";
+
+    medicineCard.innerHTML = `
+            <div class="medicine-header">
+
+                <h3>Medicine ${medicineCount}</h3>
+
+                <button type="button"
+                        class="remove-button"
+                        onclick="removeMedicine(this)">
+                    Remove
+                </button>
+
+            </div>
+
+            <div class="medicine-grid">
+
+                <div class="full-width">
+
+                    <label>Medicine Name *</label>
+
+                    <input type="text"
+                           name="medicineName"
+                           maxlength="200"
+                           placeholder="Enter medicine name"
+                           required>
+
+                </div>
+
+                <div>
+
+                    <label>Dosage</label>
+
+                    <input type="text"
+                           name="dosage"
+                           maxlength="200"
+                           placeholder="Example: 500 mg">
+
+                </div>
+
+                <div>
+
+                    <label>Frequency</label>
+
+                    <input type="text"
+                           name="frequency"
+                           maxlength="200"
+                           placeholder="Example: Twice daily">
+
+                </div>
+
+                <div>
+
+                    <label>Duration</label>
+
+                    <input type="text"
+                           name="duration"
+                           maxlength="100"
+                           placeholder="Example: 5 days">
+
+                </div>
+
+                <div class="full-width">
+
+                    <label>Medicine Instructions</label>
+
+                    <textarea name="instructions"
+                              maxlength="1000"
+                              placeholder="Enter medicine instructions..."></textarea>
+
+                </div>
+
+            </div>
+        `;
+
+    container.appendChild(medicineCard);
+
+    updateMedicineNumbers();
+  }
+
+  function removeMedicine(button) {
+
+    const container = document.getElementById("medicineContainer");
+
+    const cards = container.querySelectorAll(".medicine-card");
+
+    if (cards.length <= 1) {
+      alert("At least one medicine is required.");
+      return;
+    }
+
+    button.closest(".medicine-card").remove();
+
+    updateMedicineNumbers();
+  }
+
+  function updateMedicineNumbers() {
+
+    const cards = document.querySelectorAll(".medicine-card");
+
+    medicineCount = cards.length;
+
+    cards.forEach((card, index) => {
+
+      const heading = card.querySelector("h3");
+
+      heading.textContent = "Medicine " + (index + 1);
+
+    });
+  }
+
+</script>
+
+</body>
+</html>

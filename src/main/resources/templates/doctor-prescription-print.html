@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Prescription | SmartOPD</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px;
+      background: #eef2f7;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #243247;
+    }
+
+    .toolbar {
+      max-width: 850px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar a,
+    .toolbar button {
+      border: none;
+      border-radius: 7px;
+      padding: 11px 18px;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .back-button {
+      background: #e2e8f0;
+      color: #243247;
+    }
+
+    .print-button {
+      background: #087f8c;
+      color: white;
+    }
+
+    .prescription {
+      max-width: 850px;
+      min-height: 1050px;
+      margin: auto;
+      padding: 45px;
+      background: white;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid #087f8c;
+      padding-bottom: 22px;
+    }
+
+    .brand {
+      color: #087f8c;
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .hospital-name {
+      margin-top: 9px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .document-label {
+      text-align: right;
+      color: #087f8c;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .document-label small {
+      display: block;
+      margin-top: 7px;
+      color: #64748b;
+      font-weight: normal;
+    }
+
+    .section {
+      margin-top: 25px;
+    }
+
+    .section-title {
+      background: #e9f6f7;
+      color: #087f8c;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-left: 4px solid #087f8c;
+    }
+
+    .patient-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      padding: 18px 5px;
+    }
+
+    .field-label {
+      color: #64748b;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .field-value {
+      font-size: 14px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .diagnosis {
+      padding: 15px 5px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 13px;
+    }
+
+    th {
+      background: #087f8c;
+      color: white;
+      text-align: left;
+      padding: 12px 9px;
+    }
+
+    td {
+      border-bottom: 1px solid #dce4ec;
+      padding: 13px 9px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .content-block {
+      padding: 14px 5px;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .signature-area {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 65px;
+    }
+
+    .signature {
+      width: 220px;
+      text-align: center;
+      border-top: 1px solid #64748b;
+      padding-top: 10px;
+      font-size: 13px;
+    }
+
+    .footer {
+      border-top: 1px solid #dce4ec;
+      margin-top: 55px;
+      padding-top: 15px;
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 15mm;
+      }
+
+      body {
+        background: white;
+        padding: 0;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .prescription {
+        max-width: none;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .section,
+      table,
+      .header {
+        break-inside: avoid;
+      }
+    }
+
+    @media screen and (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .prescription {
+        padding: 20px;
+      }
+
+      .patient-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .document-label {
+        text-align: left;
+      }
+
+      table {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="toolbar">
+  <a class="back-button"
+     th:href="@{/doctor/patients/{id}(id=${prescription.patient.id})}">
+    ← Back to Patient
+  </a>
+
+  <button class="print-button" onclick="window.print()">
+    Print / Save as PDF
+  </button>
+</div>
+
+<div class="prescription">
+
+  <!-- HEADER -->
+  <div class="header">
+
+    <div>
+      <div class="brand">SmartOPD</div>
+
+      <div class="hospital-name"
+           th:text="${hospital.name}">
+        Hospital Name
+      </div>
+
+      <div style="font-size:12px;color:#64748b;margin-top:6px;">
+        Digital Healthcare & Prescription System
+      </div>
+    </div>
+
+    <div class="document-label">
+      E-PRESCRIPTION
+      <small>Official Medical Prescription</small>
+    </div>
+
+  </div>
+
+  <!-- DOCTOR INFORMATION -->
+  <div class="section">
+
+    <div class="section-title">Prescribing Doctor</div>
+
+    <div class="patient-grid">
+
+      <div>
+        <div class="field-label">Doctor Name</div>
+        <div class="field-value"
+             th:text="${doctor.fullName}">
+          Doctor Name
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Department</div>
+        <div class="field-value"
+             th:text="${doctor.department != null ? doctor.department.name : 'Not specified'}">
+          Department
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Hospital</div>
+        <div class="field-value"
+             th:text="${hospital.name}">
+          Hospital
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Prescription Date</div>
+        <div class="field-value"
+             th:text="${prescription.prescribedAt != null ? #temporals.format(prescription.prescribedAt, 'dd MMM yyyy, hh:mm a') : 'Not available'}">
+          Date
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- PATIENT INFORMATION -->
+  <div class="section">
+
+    <div class="section-title">Patient Information</div>
+
+    <div class="patient-grid">
+
+      <div>
+        <div class="field-label">Patient Name</div>
+        <div class="field-value"
+             th:text="${prescription.patient.fullName}">
+          Patient Name
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Patient ID</div>
+        <div class="field-value"
+             th:text="${prescription.patient.id}">
+          Patient ID
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Email</div>
+        <div class="field-value"
+             th:text="${prescription.patient.email ?: 'Not available'}">
+          Email
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Phone</div>
+        <div class="field-value"
+             th:text="${prescription.patient.phone ?: 'Not available'}">
+          Phone
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- DIAGNOSIS -->
+  <div class="section"
+       th:if="${prescription.diagnosis != null and !#strings.isEmpty(prescription.diagnosis)}">
+
+    <div class="section-title">Diagnosis</div>
+
+    <div class="diagnosis"
+         th:text="${prescription.diagnosis}">
+    </div>
+
+  </div>
+
+  <!-- MEDICINES -->
+  <div class="section">
+
+    <div class="section-title">Prescribed Medicines</div>
+
+    <table>
+
+      <thead>
+      <tr>
+        <th style="width:7%">#</th>
+        <th style="width:25%">Medicine</th>
+        <th style="width:17%">Dosage</th>
+        <th style="width:18%">Frequency</th>
+        <th style="width:15%">Duration</th>
+        <th style="width:18%">Instructions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+
+      <!-- NEW MULTI-MEDICINE PRESCRIPTIONS -->
+      <tr th:if="${prescription.medicines != null and !prescription.medicines.isEmpty()}"
+          th:each="medicine, stat : ${prescription.medicines}">
+
+        <td th:text="${stat.count}">1</td>
+
+        <td th:text="${medicine.medicineName}">Medicine</td>
+
+        <td th:text="${medicine.dosage}">Dosage</td>
+
+        <td th:text="${medicine.frequency}">Frequency</td>
+
+        <td th:text="${medicine.duration}">Duration</td>
+
+        <td th:text="${medicine.instructions}">Instructions</td>
+
+      </tr>
+
+      <!-- OLD SINGLE-MEDICINE PRESCRIPTIONS -->
+      <tr th:if="${prescription.medicines == null or prescription.medicines.isEmpty()}">
+
+        <td>1</td>
+
+        <td th:text="${prescription.medicineName}">Medicine</td>
+
+        <td th:text="${prescription.dosage}">Dosage</td>
+
+        <td th:text="${prescription.frequency}">Frequency</td>
+
+        <td th:text="${prescription.duration}">Duration</td>
+
+        <td th:text="${prescription.instructions}">Instructions</td>
+
+      </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <!-- CLINICAL NOTES -->
+  <div class="section"
+       th:if="${prescription.clinicalNotes != null and !#strings.isEmpty(prescription.clinicalNotes)}">
+
+    <div class="section-title">Clinical Notes</div>
+
+    <div class="content-block"
+         th:text="${prescription.clinicalNotes}">
+    </div>
+
+  </div>
+
+  <!-- RECOMMENDED TESTS -->
+  <div class="section"
+       th:if="${prescription.recommendedTests != null and !#strings.isEmpty(prescription.recommendedTests)}">
+
+    <div class="section-title">Recommended Tests</div>
+
+    <div class="content-block"
+         th:text="${prescription.recommendedTests}">
+    </div>
+
+  </div>
+
+  <!-- ADVICE -->
+  <div class="section"
+       th:if="${prescription.advice != null and !#strings.isEmpty(prescription.advice)}">
+
+    <div class="section-title">Doctor's Advice</div>
+
+    <div class="content-block"
+         th:text="${prescription.advice}">
+    </div>
+
+  </div>
+
+  <!-- FOLLOW-UP -->
+  <div class="section"
+       th:if="${prescription.followUpDate != null}">
+
+    <div class="section-title">Follow-up Appointment</div>
+
+    <div class="content-block"
+         th:text="${#temporals.format(prescription.followUpDate, 'dd MMMM yyyy')}">
+    </div>
+
+  </div>
+
+  <!-- SIGNATURE -->
+  <div class="signature-area">
+
+    <div class="signature">
+
+      <strong th:text="${doctor.fullName}">
+        Doctor Name
+      </strong>
+
+      <div>Prescribing Doctor</div>
+      <div>Digital Prescription</div>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+
+    This prescription was generated using SmartOPD.
+
+    <br>
+
+    Please consult your doctor if you experience unexpected symptoms.
+
+    <br>
+
+    Computer-generated medical document.
+
+  </div>
+
+</div>
+
+</body>
+</html>

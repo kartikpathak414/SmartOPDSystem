@@ -1,0 +1,485 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Medical Record | SmartOPD</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f7fb;
+      color: #263445;
+    }
+
+    header {
+      background: #173b67;
+      color: white;
+      padding: 22px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+      background: #285b91;
+      padding: 10px 16px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 35px auto;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #718096;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .card h2 {
+      margin-bottom: 20px;
+      color: #173b67;
+      font-size: 20px;
+    }
+
+    .record-card {
+      border: 1px solid #e5eaf0;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .record-card h3 {
+      color: #285b91;
+      margin-bottom: 15px;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .detail-item label {
+      display: block;
+      color: #718096;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .detail-item p {
+      font-size: 15px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: left;
+      border-bottom: 1px solid #e5eaf0;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f0f5fa;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 11px;
+      background: #e5efff;
+      color: #1769aa;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 25px;
+      color: #718096;
+    }
+
+    .back-btn {
+      display: inline-block;
+      background: #1769aa;
+      color: white;
+      text-decoration: none;
+      padding: 11px 18px;
+      border-radius: 6px;
+      margin-top: 5px;
+    }
+
+    .muted {
+      color: #718096;
+      font-size: 13px;
+    }
+
+    @media(max-width: 650px) {
+      .container {
+        width: 94%;
+      }
+
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 17px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>SmartOPD | Hospital Admin</h2>
+  <a th:href="@{/hospital-admin/dashboard}">Dashboard</a>
+</header>
+
+<main class="container">
+
+  <h1>Patient Medical Record</h1>
+
+  <p class="subtitle">
+    Patient profile, appointments, consultation history,
+    prescriptions and medical reports at your hospital.
+  </p>
+
+  <!-- PERSONAL INFORMATION -->
+
+  <section class="card">
+
+    <h2>Personal Information</h2>
+
+    <div class="details-grid">
+
+      <div class="detail-item">
+        <label>Patient ID</label>
+        <p th:text="${patient.id}"></p>
+      </div>
+
+      <div class="detail-item">
+        <label>Full Name</label>
+        <p th:text="${patient.fullName}"></p>
+      </div>
+
+      <div class="detail-item">
+        <label>Email Address</label>
+        <p th:text="${patient.email}"></p>
+      </div>
+
+      <div class="detail-item">
+        <label>Phone Number</label>
+        <p th:text="${patient.phone}"></p>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- APPOINTMENT HISTORY -->
+
+  <section class="card">
+
+    <h2>Appointment History</h2>
+
+    <div class="table-container">
+
+      <table>
+        <thead>
+        <tr>
+          <th>Appointment ID</th>
+          <th>Department</th>
+          <th>Doctor</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="appointment : ${appointments}">
+
+          <td th:text="${appointment.id}"></td>
+
+          <td th:text="${appointment.department.name}"></td>
+
+          <td th:text="${appointment.doctor != null
+                        ? appointment.doctor.fullName
+                        : 'Not Assigned'}"></td>
+
+          <td th:text="${appointment.appointmentDate}"></td>
+
+          <td th:text="${appointment.appointmentTime}"></td>
+
+          <td>
+                        <span class="status"
+                              th:text="${appointment.status}"></span>
+          </td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(appointments)}">
+          <td colspan="6" class="empty">
+            No appointment history found.
+          </td>
+        </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- MEDICAL HISTORY -->
+
+  <section class="card">
+
+    <h2>Medical History & Consultation Records</h2>
+
+    <div th:each="record : ${medicalRecords}"
+         class="record-card">
+
+      <h3>
+        Consultation #
+        <span th:text="${record.id}"></span>
+      </h3>
+
+      <div class="details-grid">
+
+        <div class="detail-item">
+          <label>Consultation Date</label>
+          <p th:text="${record.consultationDate != null
+                        ? #temporals.format(record.consultationDate,
+                          'dd-MM-yyyy HH:mm')
+                        : 'Not Available'}"></p>
+        </div>
+
+        <div class="detail-item">
+          <label>Doctor</label>
+          <p th:text="${record.doctor.fullName}"></p>
+        </div>
+
+        <div class="detail-item">
+          <label>Symptoms</label>
+          <p th:text="${record.symptoms ?: 'Not Recorded'}"></p>
+        </div>
+
+        <div class="detail-item">
+          <label>Diagnosis</label>
+          <p th:text="${record.diagnosis ?: 'Not Recorded'}"></p>
+        </div>
+
+        <div class="detail-item">
+          <label>Allergies</label>
+          <p th:text="${record.allergies ?: 'Not Recorded'}"></p>
+        </div>
+
+        <div class="detail-item">
+          <label>Previous Medical History</label>
+          <p th:text="${record.medicalHistory ?: 'Not Recorded'}"></p>
+        </div>
+
+        <div class="detail-item">
+          <label>Clinical Notes</label>
+          <p th:text="${record.clinicalNotes ?: 'Not Recorded'}"></p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <p th:if="${#lists.isEmpty(medicalRecords)}"
+       class="empty">
+      No consultation records available at this hospital.
+    </p>
+
+  </section>
+
+  <!-- E-PRESCRIPTIONS -->
+
+  <section class="card">
+
+    <h2>E-Prescriptions</h2>
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+        <tr>
+          <th>Prescription ID</th>
+          <th>Date</th>
+          <th>Doctor</th>
+          <th>Medicine</th>
+          <th>Dosage</th>
+          <th>Frequency</th>
+          <th>Duration</th>
+          <th>Instructions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="prescription : ${prescriptions}">
+
+          <td th:text="${prescription.id}"></td>
+
+          <td th:text="${prescription.prescribedAt != null
+                        ? #temporals.format(prescription.prescribedAt,
+                          'dd-MM-yyyy HH:mm')
+                        : 'Not Available'}"></td>
+
+          <td th:text="${prescription.doctor.fullName}"></td>
+
+          <td th:text="${prescription.medicineName}"></td>
+
+          <td th:text="${prescription.dosage}"></td>
+
+          <td th:text="${prescription.frequency}"></td>
+
+          <td th:text="${prescription.duration}"></td>
+
+          <td th:text="${prescription.instructions
+                        ?: 'No instructions'}"></td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(prescriptions)}">
+          <td colspan="8" class="empty">
+            No e-prescriptions available at this hospital.
+          </td>
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- MEDICAL REPORTS -->
+
+  <section class="card">
+
+    <h2>Laboratory & Medical Reports</h2>
+
+    <div class="table-container">
+
+      <table>
+
+        <thead>
+        <tr>
+          <th>Report ID</th>
+          <th>Report Name</th>
+          <th>Report Type</th>
+          <th>Doctor</th>
+          <th>Report Date</th>
+          <th>Description</th>
+          <th>File</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="report : ${medicalReports}">
+
+          <td th:text="${report.id}"></td>
+
+          <td th:text="${report.reportName}"></td>
+
+          <td>
+                        <span class="status"
+                              th:text="${report.reportType}"></span>
+          </td>
+
+          <td th:text="${report.doctor.fullName}"></td>
+
+          <td th:text="${report.reportDate != null
+                        ? #temporals.format(report.reportDate,
+                          'dd-MM-yyyy')
+                        : 'Not Available'}"></td>
+
+          <td th:text="${report.description
+                        ?: 'No description'}"></td>
+
+          <td>
+                        <span th:if="${report.storedFileName == null
+                            or #strings.isEmpty(report.storedFileName)}"
+                              class="muted">
+                            No file uploaded
+                        </span>
+
+            <span th:unless="${report.storedFileName == null
+                            or #strings.isEmpty(report.storedFileName)}"
+                  class="muted">
+                            File uploaded
+                        </span>
+          </td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(medicalReports)}">
+          <td colspan="7" class="empty">
+            No medical reports available at this hospital.
+          </td>
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <a th:href="@{/hospital-admin/patients}"
+     class="back-btn">
+    Back to Patient Directory
+  </a>
+
+</main>
+
+</body>
+</html>

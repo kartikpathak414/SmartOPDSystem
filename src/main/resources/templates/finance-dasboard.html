@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance Manager Dashboard | SmartOPD</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      color: #263445;
+    }
+
+    header {
+      background: #17365d;
+      color: white;
+      padding: 22px 30px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .welcome {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .card h3 {
+      color: #17365d;
+      margin-top: 0;
+    }
+
+    .card p {
+      color: #667085;
+      line-height: 1.5;
+    }
+
+    .status {
+      display: inline-block;
+      background: #e5f7ed;
+      color: #18794e;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    .logout {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 11px 20px;
+      background: #c0392b;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #667085;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>SmartOPD Finance Manager</h1>
+  <p>Hospital Finance and Accounts Management</p>
+</header>
+
+<main>
+
+  <section class="welcome">
+    <h2>
+      Welcome,
+      <span th:text="${staffName}">Finance Manager</span>
+    </h2>
+
+    <p>
+      Hospital:
+      <strong th:text="${hospital.name}">Hospital Name</strong>
+    </p>
+
+    <p>
+      Your role:
+      <strong th:text="${staffRole}">FINANCE_MANAGER</strong>
+    </p>
+
+    <span class="status">Account Active</span>
+  </section>
+
+  <section class="grid">
+
+    <div class="card">
+      <h3>Patient Billing</h3>
+      <p>Manage patient invoices, service charges and billing.</p>
+    </div>
+
+    <div class="card">
+      <h3>Revenue</h3>
+      <p>Monitor hospital income and collected payments.</p>
+    </div>
+
+    <div class="card">
+      <h3>Expenses</h3>
+      <p>Manage and review hospital expenses.</p>
+    </div>
+
+    <div class="card">
+      <h3>Payroll</h3>
+      <p>Manage employee salary and payroll records.</p>
+    </div>
+
+    <div class="card">
+      <h3>Vendors</h3>
+      <p>Manage suppliers and vendor payments.</p>
+    </div>
+
+    <div class="card">
+      <h3>Financial Reports</h3>
+      <p>Review financial performance and reports.</p>
+    </div>
+
+    <div class="card">
+      <h3>Insurance Claims</h3>
+      <p>Track insurance claims and their status.</p>
+    </div>
+
+    <div class="card">
+      <h3>Financial Overview</h3>
+      <p>Review pending payments, profit and financial activity.</p>
+    </div>
+
+  </section>
+
+  <form th:action="@{/logout}" method="post">
+    <button class="logout" type="submit">Logout</button>
+  </form>
+
+</main>
+
+<footer>
+  SmartOPD Hospital Management System
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Health Assistant | SmartOPD</title>
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f1f7f8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 75px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 7%;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .logo {
+            color: #087f8c;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: #263b50;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #087f8c;
+            font-weight: bold;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 18px;
+            flex: 1;
+        }
+
+        .assistant-heading {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .assistant-icon {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(135deg, #087f8c, #35b7b0);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            margin: 0 auto 14px;
+            box-shadow: 0 8px 20px rgba(8,127,140,0.2);
+        }
+
+        .assistant-heading h1 {
+            color: #173b4d;
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .assistant-heading p {
+            color: #687b86;
+            font-size: 14px;
+        }
+
+        .chat-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.07);
+            border: 1px solid #e2eeee;
+        }
+
+        .chat-header {
+            background: #087f8c;
+            color: white;
+            padding: 17px 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: white;
+            color: #087f8c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+        }
+
+        .chat-header h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .online-status {
+            font-size: 12px;
+            color: #d7ffef;
+        }
+
+        .chat-messages {
+            height: 420px;
+            padding: 24px;
+            overflow-y: auto;
+            background: #fbfefe;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #dff2f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 17px;
+        }
+
+        .message.user .message-avatar {
+            background: #087f8c;
+            color: white;
+        }
+
+        .message-bubble {
+            max-width: 78%;
+            padding: 13px 16px;
+            border-radius: 15px 15px 15px 3px;
+            background: #eaf5f5;
+            color: #263b50;
+            line-height: 1.6;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .message.user .message-bubble {
+            background: #087f8c;
+            color: white;
+            border-radius: 15px 15px 3px 15px;
+        }
+
+        .typing {
+            color: #687b86;
+            font-size: 13px;
+            padding: 0 24px 12px;
+            display: none;
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            padding: 0 22px 16px;
+        }
+
+        .suggestion {
+            border: 1px solid #b8dddd;
+            background: white;
+            color: #087f8c;
+            border-radius: 20px;
+            padding: 9px 13px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .suggestion:hover {
+            background: #e8f6f6;
+        }
+
+        .input-area {
+            border-top: 1px solid #e5eeee;
+            padding: 17px 20px;
+            display: flex;
+            gap: 12px;
+            background: white;
+        }
+
+        .input-area textarea {
+            flex: 1;
+            border: 1px solid #d4e1e4;
+            border-radius: 12px;
+            padding: 13px 15px;
+            resize: none;
+            outline: none;
+            min-height: 48px;
+            max-height: 110px;
+            font-size: 14px;
+        }
+
+        .input-area textarea:focus {
+            border-color: #087f8c;
+        }
+
+        .send-button {
+            width: 52px;
+            height: 48px;
+            border: none;
+            border-radius: 12px;
+            background: #087f8c;
+            color: white;
+            font-size: 21px;
+            cursor: pointer;
+        }
+
+        .send-button:hover {
+            background: #066b76;
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .disclaimer {
+            text-align: center;
+            font-size: 11px;
+            color: #7b8c94;
+            line-height: 1.6;
+            padding: 14px 18px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 0 18px;
+            }
+
+            .assistant-heading h1 {
+                font-size: 23px;
+            }
+
+            .chat-messages {
+                height: 390px;
+                padding: 16px;
+            }
+
+            .message-bubble {
+                max-width: 88%;
+            }
+
+            .input-area {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Smart<span>OPD</span></div>
+    <a th:href="@{/}" class="back-link">← Back to Home</a>
+</header>
+
+<main class="main-container">
+
+    <section class="assistant-heading">
+        <div class="assistant-icon">🤖</div>
+        <h1>AI Health Assistant</h1>
+        <p>Your friendly health information assistant, available whenever you need help.</p>
+    </section>
+
+    <section class="chat-card">
+
+        <div class="chat-header">
+            <div class="chat-header-icon">🤖</div>
+            <div>
+                <h3>SmartOPD AI Assistant</h3>
+                <div class="online-status">● Ready to help</div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages" aria-live="polite">
+
+            <div class="message">
+                <div class="message-avatar">🤖</div>
+                <div class="message-bubble">
+                    Hello! 👋 Welcome to SmartOPD.
+
+                    I'm your AI Health Assistant. You can ask me general health questions, understand medical terms, learn about hospital departments, or prepare for a doctor's appointment.
+
+                    How can I help you today?
+                </div>
+            </div>
+
+        </div>
+
+        <div class="typing" id="typingIndicator">
+            🤖 AI Assistant is typing...
+        </div>
+
+        <div class="suggestions">
+            <button class="suggestion"
+                    type="button"
+                    onclick="sendSuggestion('What are the common symptoms of dehydration?')">
+                Common symptoms
+            </button>
+
+            <button class="suggestion"
+                    type="button"
+                    onclick="sendSuggestion('Which doctor should I consult for a headache?')">
+                Find a department
+            </button>
+
+            <button class="suggestion"
+                    type="button"
+                    onclick="sendSuggestion('How should I prepare for a doctor appointment?')">
+                Appointment preparation
+            </button>
+        </div>
+
+        <form class="input-area" id="chatForm">
+            <textarea
+                    id="userMessage"
+                    placeholder="Type your health question here..."
+                    rows="1"
+                    maxlength="4000"
+                    required></textarea>
+
+            <button class="send-button" id="sendButton" type="submit">
+                ➤
+            </button>
+        </form>
+
+    </section>
+
+    <div class="disclaimer">
+        Important: SmartOPD AI provides general health information only. It is not a doctor
+        and cannot diagnose medical conditions or prescribe treatment. Always consult a
+        qualified healthcare professional. For emergencies in India, call 112.
+    </div>
+
+</main>
+
+<script>
+    const chatForm = document.getElementById("chatForm");
+    const userMessage = document.getElementById("userMessage");
+    const chatMessages = document.getElementById("chatMessages");
+    const typingIndicator = document.getElementById("typingIndicator");
+    const sendButton = document.getElementById("sendButton");
+
+    function addMessage(text, sender) {
+        const message = document.createElement("div");
+        message.className = "message " + sender;
+
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.textContent = sender === "user" ? "👤" : "🤖";
+
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble";
+        bubble.textContent = text;
+
+        if (sender === "user") {
+            message.appendChild(bubble);
+            message.appendChild(avatar);
+        } else {
+            message.appendChild(avatar);
+            message.appendChild(bubble);
+        }
+
+        chatMessages.appendChild(message);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    async function sendMessage(messageText) {
+        const message = messageText.trim();
+
+        if (!message || sendButton.disabled) {
+            return;
+        }
+
+        addMessage(message, "user");
+
+        userMessage.value = "";
+        userMessage.style.height = "auto";
+
+        sendButton.disabled = true;
+        typingIndicator.style.display = "block";
+
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+        const formData = new URLSearchParams();
+        formData.append("message", message);
+
+        const headers = {
+            "Content-Type": "application/x-www-form-urlencoded"
+        };
+
+        headers[csrfHeader] = csrfToken;
+
+        try {
+            const response = await fetch("/ai-health-assistant/chat", {
+                method: "POST",
+                headers: headers,
+                body: formData.toString()
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.reply || "Unable to get a response.");
+            }
+
+            addMessage(
+                data.reply || "I couldn't generate a response. Please try again.",
+                "assistant"
+            );
+
+        } catch (error) {
+            addMessage(
+                error.message || "Connection error. Please try again.",
+                "assistant"
+            );
+
+        } finally {
+            typingIndicator.style.display = "none";
+            sendButton.disabled = false;
+            userMessage.focus();
+        }
+    }
+
+    chatForm.addEventListener("submit", function(event) {
+        event.preventDefault();
+        sendMessage(userMessage.value);
+    });
+
+    userMessage.addEventListener("input", function() {
+        this.style.height = "auto";
+        this.style.height = Math.min(this.scrollHeight, 110) + "px";
+    });
+
+    userMessage.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            chatForm.requestSubmit();
+        }
+    });
+
+    function sendSuggestion(message) {
+        sendMessage(message);
+    }
+</script>
+
+</body>
+</html>

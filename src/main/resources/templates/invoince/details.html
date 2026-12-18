@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartOPD | Invoice Details</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #263445;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+
+    .header, .section {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+    }
+
+    .back-button {
+      display: inline-block;
+      padding: 10px 16px;
+      background: #2563eb;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+
+    .message {
+      padding: 13px;
+      border-radius: 7px;
+      margin-bottom: 15px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+    }
+
+    .detail {
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+
+    .detail strong {
+      display: block;
+      margin-bottom: 7px;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 13px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 22px;
+      color: #64748b;
+    }
+
+    .total {
+      font-size: 20px;
+      font-weight: bold;
+      color: #166534;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 12px;
+      }
+
+      .header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div>
+      <h1>Invoice Details</h1>
+      <p>View patient charges and payment history.</p>
+    </div>
+
+    <a th:href="@{/finance/invoices}" class="back-button">
+      Back to Invoices
+    </a>
+  </div>
+
+  <div th:if="${successMessage}"
+       class="message"
+       th:text="${successMessage}">
+  </div>
+
+  <div class="section">
+
+    <h2>Invoice Information</h2>
+
+    <div class="details-grid">
+
+      <div class="detail">
+        <strong>Invoice ID</strong>
+        <span th:text="${invoice.id}">1</span>
+      </div>
+
+      <div class="detail">
+        <strong>Patient Name</strong>
+        <span th:if="${invoice.patient != null}"
+              th:text="${invoice.patient.fullName}">
+                    Patient Name
+                </span>
+        <span th:unless="${invoice.patient != null}">
+                    Not available
+                </span>
+      </div>
+
+      <div class="detail">
+        <strong>Invoice Date</strong>
+        <span th:text="${invoice.createdAt != null
+                    ? #temporals.format(invoice.createdAt, 'dd-MM-yyyy HH:mm')
+                    : 'Not available'}">
+                    Date
+                </span>
+      </div>
+
+      <div class="detail">
+        <strong>Invoice Status</strong>
+        <span th:text="${invoice.status}">PENDING</span>
+      </div>
+
+      <div class="detail">
+        <strong>Total Amount</strong>
+        <span class="total">
+                    ₹<span th:text="${invoice.totalAmount != null
+                        ? invoice.totalAmount : '0.00'}">0.00</span>
+                </span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section">
+
+    <h2>Invoice Items / Patient Charges</h2>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>Service</th>
+          <th>Category</th>
+          <th>Quantity</th>
+          <th>Amount</th>
+          <th>Description</th>
+          <th>Added By Doctor</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="item : ${items}">
+
+          <td th:text="${item.serviceName}">Consultation</td>
+
+          <td th:text="${item.category}">General</td>
+
+          <td th:text="${item.quantity}">1</td>
+
+          <td>
+            ₹<span th:text="${item.amount}">0.00</span>
+          </td>
+
+          <td th:text="${item.description != null
+                        ? item.description : '-'}">
+            Description
+          </td>
+
+          <td th:text="${item.addedByDoctor != null
+                        ? item.addedByDoctor.fullName : 'Not available'}">
+            Doctor
+          </td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(items)}">
+          <td colspan="6" class="empty">
+            No invoice items found.
+          </td>
+        </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="section">
+
+    <h2>Payment History</h2>
+
+    <div class="table-wrapper">
+      <table>
+
+        <thead>
+        <tr>
+          <th>Payment ID</th>
+          <th>Payment Date</th>
+          <th>Method</th>
+          <th>Transaction Reference</th>
+          <th>Amount</th>
+          <th>Status</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="payment : ${payments}">
+
+          <td th:text="${payment.id}">1</td>
+
+          <td th:text="${payment.paymentDate != null
+                        ? #temporals.format(payment.paymentDate, 'dd-MM-yyyy HH:mm')
+                        : 'Pending'}">
+            Date
+          </td>
+
+          <td th:text="${payment.paymentMethod}">
+            CASH
+          </td>
+
+          <td th:text="${payment.transactionReference != null
+                        ? payment.transactionReference : '-'}">
+            Reference
+          </td>
+
+          <td>
+            ₹<span th:text="${payment.amount}">0.00</span>
+          </td>
+
+          <td th:text="${payment.paymentStatus}">
+            SUCCESS
+          </td>
+
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(payments)}">
+          <td colspan="6" class="empty">
+            No payments recorded yet.
+          </td>
+        </tr>
+
+        </tbody>
+
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

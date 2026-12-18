@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>My Medical Records | SmartOPD</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    body {
+      background: #f3f7fb;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 30px 15px;
+      color: #263445;
+    }
+
+    .records-container {
+      max-width: 950px;
+      margin: auto;
+    }
+
+    .page-header {
+      margin-bottom: 25px;
+    }
+
+    .page-header h1 {
+      color: #173b65;
+      margin-bottom: 8px;
+    }
+
+    .record-card {
+      background: white;
+      border: 1px solid #e2eaf2;
+      border-radius: 15px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 18px rgba(20, 43, 70, 0.05);
+    }
+
+    .record-card h2 {
+      color: #1769aa;
+      font-size: 20px;
+      margin-top: 0;
+    }
+
+    .record-date {
+      color: #68788a;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .record-section {
+      margin: 17px 0;
+    }
+
+    .record-section h3 {
+      font-size: 15px;
+      color: #344e68;
+      margin-bottom: 6px;
+    }
+
+    .record-section p {
+      line-height: 1.6;
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .empty-state {
+      background: white;
+      padding: 35px;
+      text-align: center;
+      border-radius: 15px;
+      color: #68788a;
+    }
+
+    .back-button {
+      display: inline-block;
+      background: #1769aa;
+      color: white;
+      text-decoration: none;
+      padding: 11px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .back-button:hover {
+      background: #105387;
+    }
+
+    .disclaimer {
+      background: #fff8e8;
+      border: 1px solid #f0dfb5;
+      padding: 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      margin-top: 20px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="records-container">
+
+  <a th:href="@{/patient/dashboard}" class="back-button">
+    ← Back to Dashboard
+  </a>
+
+  <div class="page-header">
+    <h1>My Digital Health Records</h1>
+
+    <p>
+      View your consultation history and medical information.
+    </p>
+  </div>
+
+  <div th:if="${#lists.isEmpty(medicalRecords)}"
+       class="empty-state">
+
+    <h2>No Medical Records Yet</h2>
+
+    <p>
+      Your consultation records will appear here after
+      your doctor creates them.
+    </p>
+
+  </div>
+
+  <div th:each="record : ${medicalRecords}"
+       class="record-card">
+
+    <h2>Medical Consultation</h2>
+
+    <div class="record-date">
+      <strong>Date:</strong>
+      <span th:text="${record.consultationDate}"></span>
+    </div>
+
+    <div class="record-section">
+      <h3>Doctor</h3>
+      <p th:text="${record.doctor.fullName}"></p>
+    </div>
+
+    <div class="record-section">
+      <h3>Symptoms</h3>
+      <p th:text="${record.symptoms}"></p>
+    </div>
+
+    <div class="record-section">
+      <h3>Diagnosis</h3>
+      <p th:text="${record.diagnosis}"></p>
+    </div>
+
+    <div class="record-section">
+      <h3>Clinical Notes</h3>
+      <p th:text="${record.clinicalNotes != null
+                ? record.clinicalNotes : 'Not provided'}"></p>
+    </div>
+
+    <div class="record-section">
+      <h3>Allergies</h3>
+      <p th:text="${record.allergies != null
+                ? record.allergies : 'Not provided'}"></p>
+    </div>
+
+    <div class="record-section">
+      <h3>Medical History</h3>
+      <p th:text="${record.medicalHistory != null
+                ? record.medicalHistory : 'Not provided'}"></p>
+    </div>
+
+  </div>
+
+  <div class="disclaimer">
+    <strong>Important:</strong>
+    These records are provided for your reference.
+    Consult your qualified doctor for medical decisions
+    and treatment advice.
+  </div>
+
+</div>
+
+</body>
+</html>

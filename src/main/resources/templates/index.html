@@ -1,0 +1,1145 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartOPD | Smarter Healthcare</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f7fafc;
+            color: #24364b;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        :root {
+            --navy: #102a43;
+            --teal: #16a99a;
+            --light: #eaf7f5;
+            --muted: #718096;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            min-height: 78px;
+            padding: 15px 7%;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 3px 20px rgba(16,42,67,.06);
+        }
+
+        .logo {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--navy);
+        }
+
+        .logo span {
+            color: var(--teal);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #526477;
+            font-size: 14px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--teal);
+        }
+
+        .login-btn {
+            background: var(--navy);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .login-btn:hover {
+            background: var(--teal);
+        }
+
+        /* HERO */
+
+        .hero {
+            padding: 75px 7%;
+            background: linear-gradient(110deg, #102a43 0%, #163d56 60%, #1c5964 100%);
+            color: white;
+        }
+
+        .hero-content {
+            max-width: 1250px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            align-items: center;
+            gap: 55px;
+        }
+
+        .tagline {
+            color: #55d6c5;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(38px, 5vw, 62px);
+            line-height: 1.15;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: #55d6c5;
+        }
+
+        .hero h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+
+        .hero-description {
+            max-width: 550px;
+            color: #d3e2eb;
+            font-size: 16px;
+            line-height: 1.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 32px;
+        }
+
+        .primary-btn, .secondary-btn {
+            display: inline-block;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .primary-btn {
+            background: #55d6c5;
+            color: #102a43;
+        }
+
+        .primary-btn:hover {
+            background: white;
+        }
+
+        .secondary-btn {
+            border: 1px solid #c4d7e2;
+            color: white;
+        }
+
+        .secondary-btn:hover {
+            background: white;
+            color: var(--navy);
+        }
+
+        .hero-image {
+            position: relative;
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 390px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 20px 55px rgba(0,0,0,.25);
+        }
+
+        .image-label {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            color: var(--navy);
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* TRUST STRIP */
+
+        .trust-strip {
+            background: white;
+            padding: 25px 7%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 55px;
+            box-shadow: 0 5px 20px rgba(16,42,67,.04);
+        }
+
+        .trust-item {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .trust-item span {
+            color: var(--teal);
+            margin-right: 8px;
+        }
+
+        /* HOSPITAL SEARCH */
+
+        .hospital-search {
+            background: white;
+            padding: 55px 20px;
+            text-align: center;
+            border-bottom: 1px solid #e8eff4;
+        }
+
+        .hospital-search .search-tagline {
+            color: var(--teal);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .hospital-search h2 {
+            color: var(--navy);
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(25px, 4vw, 34px);
+            margin-bottom: 12px;
+        }
+
+        .hospital-search p {
+            color: var(--muted);
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .hospital-search form {
+            max-width: 680px;
+            margin: auto;
+            display: flex;
+            gap: 10px;
+            padding: 7px;
+            background: #f7fafc;
+            border: 1px solid #dce6ed;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(16,42,67,.05);
+        }
+
+        .hospital-search input {
+            flex: 1;
+            min-width: 0;
+            padding: 15px;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .hospital-search button {
+            background: var(--teal);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .hospital-search button:hover {
+            background: var(--navy);
+        }
+
+        /* COMMON SECTIONS */
+
+        .section {
+            padding: 85px 7%;
+            text-align: center;
+        }
+
+        .section-heading {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(27px, 4vw, 36px);
+            color: var(--navy);
+            margin-bottom: 13px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            max-width: 650px;
+            margin: 0 auto 42px;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        /* PORTALS */
+
+        .portal-grid {
+            max-width: 1300px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            text-align: left;
+        }
+
+        .portal-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e7edf2;
+            box-shadow: 0 8px 30px rgba(16,42,67,.05);
+            transition: .25s;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 18px 40px rgba(16,42,67,.11);
+        }
+
+        .portal-card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+        }
+
+        .portal-content {
+            padding: 25px;
+        }
+
+        .portal-content h3 {
+            color: var(--navy);
+            font-family: 'Manrope', sans-serif;
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .portal-content p {
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 14px;
+            min-height: 100px;
+        }
+
+        .portal-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .portal-actions a {
+            padding: 11px 15px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .register-link {
+            background: var(--teal);
+            color: white;
+        }
+
+        .login-link {
+            background: var(--light);
+            color: #087e74;
+        }
+
+        .register-link:hover {
+            background: var(--navy);
+        }
+
+        .login-link:hover {
+            background: #d3efea;
+        }
+
+        /* DEPARTMENTS */
+
+        .departments {
+            background: white;
+        }
+
+        .department-grid {
+            max-width: 1150px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .department-card {
+            background: #f7fafc;
+            border: 1px solid #e8eff4;
+            border-radius: 13px;
+            overflow: hidden;
+            transition: .25s;
+        }
+
+        .department-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(16,42,67,.09);
+        }
+
+        .department-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .department-card h3 {
+            padding: 17px 10px;
+            color: var(--navy);
+            font-size: 15px;
+        }
+
+        /* HOW IT WORKS */
+
+        .steps {
+            max-width: 1100px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .step-card {
+            padding: 30px 20px;
+            background: white;
+            border: 1px solid #e8eff4;
+            border-radius: 14px;
+        }
+
+        .step-number {
+            font-family: 'Manrope', sans-serif;
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--teal);
+            margin-bottom: 12px;
+        }
+
+        .step-card h3 {
+            color: var(--navy);
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .step-card p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* CALL TO ACTION */
+
+        .cta {
+            margin: 0 7% 80px;
+            padding: 55px 25px;
+            border-radius: 18px;
+            text-align: center;
+            background: linear-gradient(110deg, #102a43, #17645f);
+            color: white;
+        }
+
+        .cta h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 30px;
+            margin-bottom: 14px;
+        }
+
+        .cta p {
+            color: #d4e7e7;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #0b2034;
+            color: white;
+            padding: 55px 7% 20px;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 45px;
+            padding-bottom: 35px;
+        }
+
+        .footer-logo {
+            font-family: 'Manrope', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .footer-logo span {
+            color: #55d6c5;
+        }
+
+        .footer-about {
+            max-width: 380px;
+            color: #aebfcd;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .footer-column h3 {
+            font-size: 16px;
+            margin-bottom: 18px;
+        }
+
+        .footer-column a {
+            display: block;
+            color: #aebfcd;
+            font-size: 13px;
+            margin-bottom: 13px;
+        }
+
+        .footer-column a:hover {
+            color: #55d6c5;
+        }
+
+        .copyright {
+            border-top: 1px solid #294052;
+            padding-top: 20px;
+            text-align: center;
+            color: #91a6b6;
+            font-size: 12px;
+        }
+
+        /* FLOATING AI HEALTH ASSISTANT */
+
+        .ai-assistant-widget {
+            position: fixed;
+            right: 28px;
+            bottom: 25px;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            animation: robotFloat 3s ease-in-out infinite;
+        }
+
+        .ai-assistant-message {
+            background: white;
+            color: #102a43;
+            padding: 12px 17px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(16,42,67,.16);
+            font-size: 14px;
+            font-weight: 800;
+            transition: .25s;
+        }
+
+        .ai-assistant-message span {
+            display: block;
+            color: #718096;
+            font-size: 11px;
+            font-weight: 500;
+            margin-top: 3px;
+        }
+
+        .ai-robot-circle {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #55d6c5, #16a99a);
+            border: 4px solid white;
+            box-shadow: 0 8px 25px rgba(22,169,154,.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 39px;
+            transition: .3s;
+            position: relative;
+        }
+
+        .ai-robot-circle::after {
+            content: "";
+            position: absolute;
+            inset: -7px;
+            border: 2px solid rgba(22,169,154,.3);
+            border-radius: 50%;
+            animation: robotPulse 2s infinite;
+        }
+
+        .ai-assistant-widget:hover .ai-robot-circle {
+            transform: scale(1.12) rotate(8deg);
+            box-shadow: 0 12px 30px rgba(22,169,154,.5);
+        }
+
+        .ai-assistant-widget:hover .ai-assistant-message {
+            color: #16a99a;
+        }
+
+        @keyframes robotFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes robotPulse {
+            0% {
+                transform: scale(1);
+                opacity: .8;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 1100px) {
+            .portal-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 900px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-image img {
+                height: 320px;
+            }
+
+            .department-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .navbar {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                justify-content: center;
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+
+            .portal-grid,
+            .department-grid,
+            .steps,
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 55px 6%;
+            }
+
+            .hero-image img {
+                height: 250px;
+            }
+
+            .trust-strip {
+                gap: 18px;
+                flex-direction: column;
+            }
+
+            .section {
+                padding: 60px 6%;
+            }
+
+            .cta {
+                margin: 0 5% 55px;
+            }
+
+            .hospital-search form {
+                flex-direction: column;
+                background: transparent;
+                border: none;
+                box-shadow: none;
+            }
+
+            .hospital-search input {
+                background: #f7fafc;
+                border: 1px solid #dce6ed;
+                border-radius: 8px;
+            }
+
+            .hospital-search button {
+                width: 100%;
+            }
+
+            .ai-assistant-widget {
+                right: 15px;
+                bottom: 18px;
+                gap: 8px;
+            }
+
+            .ai-robot-circle {
+                width: 65px;
+                height: 65px;
+                font-size: 33px;
+            }
+
+            .ai-assistant-message {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+
+            .ai-assistant-message span {
+                font-size: 10px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            .ai-assistant-widget,
+            .ai-robot-circle::after {
+                animation: none;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header class="navbar">
+
+    <a href="/" class="logo">Smart<span>OPD</span></a>
+
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="#hospital-search">Find Hospital</a>
+        <a href="#portals">Portals</a>
+        <a href="#departments">Departments</a>
+        <a href="#how-it-works">How It Works</a>
+    </nav>
+
+    <a th:href="@{/login}" class="login-btn">Login</a>
+
+</header>
+
+<!-- HERO -->
+<section class="hero">
+
+    <div class="hero-content">
+
+        <div>
+            <p class="tagline">SMART HEALTHCARE • LESS WAITING</p>
+
+            <h1>
+                Healthcare Made
+                <span>Smarter.</span>
+                Waiting Made Shorter.
+            </h1>
+
+            <h2>Your Health Matters. Your Time Matters Too.</h2>
+
+            <p class="hero-description">
+                Connect with hospitals, doctors and medical departments
+                through one simple platform. Book OPD appointments and
+                follow your queue without unnecessary waiting.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#portals" class="primary-btn">Explore SmartOPD →</a>
+                <a href="#how-it-works" class="secondary-btn">Discover More</a>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <img
+                    src="https://images.unsplash.com/photo-1551076805-e1869033e561?w=1100"
+                    alt="Healthcare professionals in a hospital">
+
+            <div class="image-label">
+                Better Healthcare. Better Experience.
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- TRUST STRIP -->
+<div class="trust-strip">
+    <div class="trust-item"><span>✓</span> Easy Appointment Booking</div>
+    <div class="trust-item"><span>✓</span> Live OPD Queue Tracking</div>
+    <div class="trust-item"><span>✓</span> Multiple Hospital Support</div>
+    <div class="trust-item"><span>✓</span> Simple Digital Experience</div>
+</div>
+
+<!-- HOSPITAL SEARCH -->
+<section class="hospital-search" id="hospital-search">
+
+    <p class="search-tagline">FIND HEALTHCARE NEAR YOU</p>
+
+    <h2>Find the Right Hospital for You</h2>
+
+    <p>
+        Search for registered hospitals by hospital name or city.
+    </p>
+
+    <form th:action="@{/search-hospitals}" method="get">
+
+        <input
+                type="text"
+                name="keyword"
+                placeholder="Enter hospital name or city..."
+                aria-label="Search hospital by name or city"
+                required>
+
+        <button type="submit">
+            Search Hospitals →
+        </button>
+
+    </form>
+
+</section>
+
+<!-- PORTALS -->
+<section class="section" id="portals">
+
+    <p class="tagline">GET STARTED WITH SMARTOPD</p>
+
+    <h2 class="section-heading">Choose Your Portal</h2>
+
+    <p class="section-description">
+        Whether you are a patient, doctor, hospital administrator or
+        finance professional, SmartOPD gives you a dedicated place
+        to manage your healthcare journey.
+    </p>
+
+    <div class="portal-grid">
+
+        <!-- PATIENT -->
+        <div class="portal-card">
+
+            <img
+                    src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800"
+                    alt="Patient consulting a healthcare professional">
+
+            <div class="portal-content">
+                <h3>Patient Portal</h3>
+
+                <p>
+                    Find hospitals, explore departments, book appointments
+                    and track your OPD token in one place.
+                </p>
+
+                <div class="portal-actions">
+                    <a th:href="@{/register}" class="register-link">Register</a>
+                    <a th:href="@{/login}" class="login-link">Patient Login</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DOCTOR -->
+        <div class="portal-card">
+
+            <img
+                    src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=800"
+                    alt="Doctor in a medical consultation">
+
+            <div class="portal-content">
+                <h3>Doctor Portal</h3>
+
+                <p>
+                    Join SmartOPD, register with your hospital and
+                    manage your appointments and patient queue.
+                </p>
+
+                <div class="portal-actions">
+                    <a th:href="@{/doctor/register}" class="register-link">Doctor Registration</a>
+                    <a th:href="@{/login}" class="login-link">Doctor Login</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- HOSPITAL -->
+        <div class="portal-card">
+
+            <img
+                    src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=800"
+                    alt="Modern hospital building">
+
+            <div class="portal-content">
+                <h3>Hospital Management</h3>
+
+                <p>
+                    Register your hospital, create departments,
+                    manage doctors and organise OPD services.
+                </p>
+
+                <div class="portal-actions">
+                    <a th:href="@{/doctor/register-hospital}" class="register-link">Register Hospital</a>
+                    <a th:href="@{/login}" class="login-link">Admin Login</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FINANCE DEPARTMENT -->
+        <div class="portal-card">
+
+            <img
+                    src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800"
+                    alt="Financial management and accounting">
+
+            <div class="portal-content">
+                <h3>Finance Department</h3>
+
+                <p>
+                    Manage hospital billing, patient invoices, payments,
+                    revenue, expenses, payroll and financial reports
+                    through a dedicated finance management system.
+                </p>
+
+                <div class="portal-actions">
+                    <a th:href="@{/login}" class="login-link">
+                        Finance Staff Login
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- DEPARTMENTS -->
+<section class="section departments" id="departments">
+
+    <p class="tagline">MEDICAL SPECIALITIES</p>
+
+    <h2 class="section-heading">Explore Medical Departments</h2>
+
+    <p class="section-description">
+        Find the medical speciality you need. Available departments
+        depend on the hospitals registered with SmartOPD.
+    </p>
+
+    <div class="department-grid">
+
+        <div class="department-card">
+            <img src="https://images.unsplash.com/photo-1628595351029-c2bf17511435?w=500" alt="Cardiology">
+            <h3>Cardiology</h3>
+        </div>
+
+        <div class="department-card">
+            <img src="https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=500" alt="Neurology">
+            <h3>Neurology</h3>
+        </div>
+
+        <div class="department-card">
+            <img src="https://images.unsplash.com/photo-1606811971618-4486d14f3f99?w=500" alt="Dentistry">
+            <h3>Dentistry</h3>
+        </div>
+
+        <div class="department-card">
+            <img src="https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=500" alt="Paediatrics">
+            <h3>Paediatrics</h3>
+        </div>
+
+        <div class="department-card">
+            <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=500" alt="General Medicine">
+            <h3>General Medicine</h3>
+        </div>
+
+        <div class="department-card">
+            <img src="https://images.unsplash.com/photo-1584515933487-779824d29309?w=500" alt="Orthopaedics">
+            <h3>Orthopaedics</h3>
+        </div>
+
+        <div class="department-card">
+            <img src="https://images.unsplash.com/photo-1581056771107-24ca5f033842?w=500" alt="ENT">
+            <h3>ENT</h3>
+        </div>
+
+        <div class="department-card">
+            <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=500" alt="Dermatology">
+            <h3>Dermatology</h3>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how-it-works">
+
+    <p class="tagline">A SIMPLE DIGITAL EXPERIENCE</p>
+
+    <h2 class="section-heading">How SmartOPD Works</h2>
+
+    <p class="section-description">
+        Four simple steps to make your OPD experience easier.
+    </p>
+
+    <div class="steps">
+
+        <div class="step-card">
+            <div class="step-number">01</div>
+            <h3>Choose Your Portal</h3>
+            <p>Select Patient, Doctor, Hospital Management or Finance.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">02</div>
+            <h3>Register or Login</h3>
+            <p>Create your account or access your existing account.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">03</div>
+            <h3>Book an Appointment</h3>
+            <p>Select a hospital, department and available doctor.</p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">04</div>
+            <h3>Track Your Queue</h3>
+            <p>Follow your OPD token and queue progress.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CALL TO ACTION -->
+<section class="cta">
+
+    <h2>Experience a Smarter OPD Journey</h2>
+
+    <p>
+        Less waiting. Easier appointments. A better healthcare experience.
+    </p>
+
+    <a th:href="@{/register}" class="primary-btn">Join SmartOPD Today →</a>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+
+    <div class="footer-content">
+
+        <div>
+            <div class="footer-logo">Smart<span>OPD</span></div>
+
+            <p class="footer-about">
+                SmartOPD is designed to simplify outpatient department
+                experiences by connecting patients, doctors and hospitals
+                through a smarter appointment and queue management platform.
+            </p>
+        </div>
+
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <a href="/">Home</a>
+            <a href="#hospital-search">Find Hospital</a>
+            <a href="#portals">Choose Portal</a>
+            <a href="#departments">Departments</a>
+            <a href="#how-it-works">How It Works</a>
+        </div>
+
+        <div class="footer-column">
+            <h3>Account Access</h3>
+            <a th:href="@{/register}">Patient Registration</a>
+            <a th:href="@{/doctor/register}">Doctor Registration</a>
+            <a th:href="@{/doctor/register-hospital}">Hospital Registration</a>
+            <a th:href="@{/login}">Login</a>
+        </div>
+
+    </div>
+
+    <div class="copyright">
+        © 2026 SmartOPD. All rights reserved.
+        Designed to make healthcare smarter.
+    </div>
+
+</footer>
+
+<!-- FLOATING AI HEALTH ASSISTANT -->
+
+<a th:href="@{/ai-health-assistant}"
+   class="ai-assistant-widget"
+   aria-label="Open SmartOPD AI Health Assistant"
+   title="Chat with SmartOPD AI Health Assistant">
+
+    <div class="ai-assistant-message">
+        Any help?
+        <span>Chat with our AI assistant</span>
+    </div>
+
+    <div class="ai-robot-circle">
+        🤖
+    </div>
+
+</a>
+
+</body>
+</html>

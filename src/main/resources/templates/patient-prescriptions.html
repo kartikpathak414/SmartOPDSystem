@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>My Prescriptions | SmartOPD</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    body {
+      background: #f3f7fb;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 30px 15px;
+      color: #263445;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: auto;
+    }
+
+    .header {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 25px;
+      box-shadow: 0 5px 18px rgba(20, 43, 70, 0.06);
+    }
+
+    h1 {
+      color: #1769aa;
+      margin: 0 0 10px;
+    }
+
+    .subtitle {
+      color: #68788a;
+      line-height: 1.6;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 18px;
+      color: #1769aa;
+      text-decoration: none;
+    }
+
+    .prescription-card {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 18px rgba(20, 43, 70, 0.06);
+    }
+
+    .prescription-card h2 {
+      color: #1769aa;
+      margin-top: 0;
+    }
+
+    .detail {
+      margin: 12px 0;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .detail strong {
+      color: #34495e;
+    }
+
+    .date {
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .empty-state {
+      background: white;
+      padding: 35px;
+      text-align: center;
+      border-radius: 14px;
+      color: #68788a;
+    }
+
+    .notice {
+      background: #fff8e8;
+      border: 1px solid #f0dfb5;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 25px;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+
+    <a th:href="@{/patient/dashboard}" class="back-link">
+      ← Back to Patient Dashboard
+    </a>
+
+    <h1>My Prescriptions</h1>
+
+    <p class="subtitle">
+      View the prescriptions issued by your doctors.
+      Your prescription history is available here.
+    </p>
+
+  </div>
+
+  <div th:if="${#lists.isEmpty(prescriptions)}"
+       class="empty-state">
+
+    <h2>No Prescriptions Yet</h2>
+
+    <p>
+      Your prescriptions will appear here after
+      your doctor issues them.
+    </p>
+
+  </div>
+
+  <div th:each="prescription : ${prescriptions}"
+       class="prescription-card">
+
+    <h2 th:text="${prescription.medicineName}">
+      Medicine Name
+    </h2>
+
+    <p class="date">
+      Prescribed on:
+      <span th:text="${prescription.prescribedAt}">
+                Date
+            </span>
+    </p>
+
+    <div class="detail">
+      <strong>Dosage:</strong>
+      <span th:text="${prescription.dosage != null
+                and !#strings.isEmpty(prescription.dosage)
+                ? prescription.dosage : 'Not specified'}">
+            </span>
+    </div>
+
+    <div class="detail">
+      <strong>Frequency:</strong>
+      <span th:text="${prescription.frequency != null
+                and !#strings.isEmpty(prescription.frequency)
+                ? prescription.frequency : 'Not specified'}">
+            </span>
+    </div>
+
+    <div class="detail">
+      <strong>Duration:</strong>
+      <span th:text="${prescription.duration != null
+                and !#strings.isEmpty(prescription.duration)
+                ? prescription.duration : 'Not specified'}">
+            </span>
+    </div>
+
+    <div class="detail">
+      <strong>Doctor:</strong>
+      <span th:text="${prescription.doctor != null
+                ? prescription.doctor.fullName : 'Not available'}">
+            </span>
+    </div>
+
+    <div class="detail">
+      <strong>Additional Instructions:</strong>
+
+      <p th:text="${prescription.instructions != null
+                and !#strings.isEmpty(prescription.instructions)
+                ? prescription.instructions : 'No additional instructions'}">
+      </p>
+    </div>
+
+  </div>
+
+  <div class="notice">
+    <strong>Important:</strong>
+    Follow the instructions provided by your prescribing
+    doctor. Do not change or stop your medication without
+    discussing it with your doctor. Contact your doctor
+    if you have questions about your prescription.
+  </div>
+
+</div>
+
+</body>
+</html>

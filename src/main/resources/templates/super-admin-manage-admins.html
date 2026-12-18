@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Manage Admins | SmartOPD</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    body {
+      margin: 0;
+      background: #f3f7fa;
+      font-family: Arial, sans-serif;
+      color: #17324d;
+    }
+
+    header {
+      background: #102b46;
+      color: white;
+      padding: 22px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1100px;
+      margin: 35px auto;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 9px 0 18px;
+      border: 1px solid #ccd8e2;
+      border-radius: 7px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #0d9488;
+      color: white;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px;
+      border-bottom: 1px solid #e5edf3;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f6fa;
+    }
+
+    .success {
+      color: #065f46;
+      background: #d1fae5;
+      padding: 12px;
+      border-radius: 7px;
+      margin-bottom: 15px;
+    }
+
+    .error {
+      color: #991b1b;
+      background: #fee2e2;
+      padding: 12px;
+      border-radius: 7px;
+      margin-bottom: 15px;
+    }
+
+    .role {
+      color: #0d746c;
+      font-weight: bold;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>SmartOPD | Super Admin</h2>
+  <a th:href="@{/platform-admin/dashboard}">
+    Back to Dashboard
+  </a>
+</header>
+
+<main class="container">
+
+  <h1>Administrator Management</h1>
+  <p>Create and manage additional SmartOPD administrators.</p>
+
+  <div th:if="${successMessage}"
+       class="success"
+       th:text="${successMessage}">
+  </div>
+
+  <div th:if="${errorMessage}"
+       class="error"
+       th:text="${errorMessage}">
+  </div>
+
+  <section class="card">
+
+    <h2>Create New Platform Admin</h2>
+
+    <form th:action="@{/platform-admin/admins/create}"
+          method="post">
+
+      <input type="hidden"
+             th:if="${_csrf != null}"
+             th:name="${_csrf.parameterName}"
+             th:value="${_csrf.token}">
+
+      <label>Full Name</label>
+      <input type="text"
+             name="fullName"
+             placeholder="Enter administrator name"
+             maxlength="100"
+             required>
+
+      <label>Email Address</label>
+      <input type="email"
+             name="email"
+             placeholder="Enter administrator email"
+             maxlength="254"
+             required>
+
+      <label>Temporary Password</label>
+      <input type="password"
+             name="password"
+             placeholder="At least 12 characters"
+             minlength="12"
+             required>
+
+      <button type="submit">
+        Create Platform Admin
+      </button>
+
+    </form>
+
+    <p>
+      New accounts receive the PLATFORM_ADMIN role.
+      Only the Super Admin can create these accounts.
+    </p>
+
+  </section>
+
+  <section class="card">
+
+    <h2>Existing Administrators</h2>
+
+    <div class="table-wrapper">
+
+      <table>
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="admin : ${admins}">
+
+          <td th:text="${admin.id}"></td>
+
+          <td th:text="${admin.fullName}"></td>
+
+          <td th:text="${admin.email}"></td>
+
+          <td class="role"
+              th:text="${admin.role}">
+          </td>
+
+          <td th:text="${admin.status}"></td>
+
+        </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+</main>
+
+</body>
+</html>

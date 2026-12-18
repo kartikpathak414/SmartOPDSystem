@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Admin | SmartOPD</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    body {
+      margin: 0;
+      background: #f3f7fa;
+      font-family: Arial, sans-serif;
+      color: #172b4d;
+    }
+
+    .header {
+      background: #102b46;
+      color: white;
+      padding: 22px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header h2 {
+      margin: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logout-button {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .logout-button:hover {
+      background: #b02a37;
+    }
+
+    .container {
+      width: 88%;
+      max-width: 1200px;
+      margin: 35px auto;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h1 {
+      margin-bottom: 8px;
+    }
+
+    .manage-admins {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 12px 20px;
+      background: #102b46;
+      color: white;
+      text-decoration: none;
+      border-radius: 7px;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .manage-admins:hover {
+      background: #0d9488;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+      margin-bottom: 25px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 15px;
+      border-bottom: 1px solid #e5edf3;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f6fa;
+    }
+
+    .status {
+      color: #b7791f;
+      background: #fff4d6;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      padding: 9px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+    }
+
+    .approve {
+      background: #0d9488;
+    }
+
+    .reject {
+      background: #dc3545;
+    }
+
+    .message {
+      padding: 13px;
+      border-radius: 7px;
+      margin-bottom: 15px;
+    }
+
+    .success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .error {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px;
+      color: #64748b;
+    }
+
+    @media(max-width: 600px) {
+      .header {
+        padding: 18px 5%;
+        flex-wrap: wrap;
+      }
+
+      .header-right {
+        flex-wrap: wrap;
+      }
+
+      .container {
+        width: 94%;
+      }
+
+      .card {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+
+  <h2>SmartOPD Admin</h2>
+
+  <div class="header-right">
+
+    <span>Platform Administration</span>
+
+    <form th:action="@{/logout}" method="post">
+
+      <input type="hidden"
+             th:if="${_csrf != null}"
+             th:name="${_csrf.parameterName}"
+             th:value="${_csrf.token}">
+
+      <button type="submit" class="logout-button">
+        Logout
+      </button>
+
+    </form>
+
+  </div>
+
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+
+    <h1>
+      Welcome,
+      <span th:text="${admin.fullName}">Admin</span>
+    </h1>
+
+    <p>Manage independent doctor registrations and approvals.</p>
+
+    <a th:if="${admin.role == 'SUPER_ADMIN'}"
+       th:href="@{/platform-admin/admins}"
+       class="manage-admins">
+      Manage Platform Admins
+    </a>
+
+  </section>
+
+  <div th:if="${successMessage}"
+       class="message success"
+       th:text="${successMessage}">
+  </div>
+
+  <div th:if="${errorMessage}"
+       class="message error"
+       th:text="${errorMessage}">
+  </div>
+
+  <section class="card">
+
+    <h2>Independent Doctor Approval Requests</h2>
+
+    <p>Review independent doctors who have registered with SmartOPD.</p>
+
+    <div class="table-wrapper">
+
+      <table th:if="${!#lists.isEmpty(pendingDoctors)}">
+
+        <thead>
+        <tr>
+          <th>Doctor ID</th>
+          <th>Doctor Name</th>
+          <th>Email</th>
+          <th>Clinic</th>
+          <th>Address</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="doctor : ${pendingDoctors}">
+
+          <td th:text="${doctor.id}"></td>
+          <td th:text="${doctor.fullName}"></td>
+          <td th:text="${doctor.email}"></td>
+          <td th:text="${doctor.clinicName}"></td>
+          <td th:text="${doctor.clinicAddress}"></td>
+
+          <td>
+            <span class="status">PENDING</span>
+          </td>
+
+          <td>
+            <div class="actions">
+
+              <form th:action="@{/platform-admin/doctors/{id}/approve(id=${doctor.id})}"
+                    method="post">
+
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit" class="approve">
+                  Approve
+                </button>
+
+              </form>
+
+              <form th:action="@{/platform-admin/doctors/{id}/reject(id=${doctor.id})}"
+                    method="post"
+                    onsubmit="return confirm('Are you sure you want to reject this registration?');">
+
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit" class="reject">
+                  Reject
+                </button>
+
+              </form>
+
+            </div>
+          </td>
+
+        </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <div class="empty"
+         th:if="${#lists.isEmpty(pendingDoctors)}">
+
+      <h3>No Pending Independent Doctors</h3>
+
+      <p>New independent doctor registrations will appear here.</p>
+
+    </div>
+
+  </section>
+
+</main>
+
+</body>
+</html>

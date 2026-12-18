@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Check-in | SmartOPD</title>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f3f7fa;
+      color: #172b42;
+    }
+
+    header {
+      background: #102b46;
+      color: white;
+      padding: 22px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h2 {
+      letter-spacing: 0.5px;
+    }
+
+    header span {
+      color: #63d5c4;
+    }
+
+    .back-link {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 55px auto;
+      padding: 0 20px;
+    }
+
+    .heading {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .heading h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .heading p {
+      color: #718096;
+      line-height: 1.6;
+    }
+
+    .checkin-card {
+      background: white;
+      border-radius: 18px;
+      padding: 35px;
+      box-shadow: 0 12px 40px rgba(20, 45, 70, 0.08);
+      max-width: 650px;
+      margin: auto;
+    }
+
+    .scanner-title {
+      text-align: center;
+      font-size: 19px;
+      margin-bottom: 20px;
+    }
+
+    #reader {
+      width: 100%;
+      max-width: 420px;
+      margin: auto;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .scanner-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .start-btn {
+      background: #087f79;
+      color: white;
+    }
+
+    .stop-btn {
+      background: #e8eef3;
+      color: #263b50;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin: 30px 0;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: #e2e8f0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 9px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #d8e1e9;
+      border-radius: 9px;
+      outline: none;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    input:focus {
+      border-color: #087f79;
+      box-shadow: 0 0 0 3px rgba(8, 127, 121, 0.1);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: #102b46;
+      color: white;
+      padding: 15px;
+    }
+
+    .submit-btn:hover {
+      background: #087f79;
+    }
+
+    .message {
+      padding: 14px;
+      border-radius: 9px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .success {
+      background: #e3f8ee;
+      color: #167344;
+    }
+
+    .error {
+      background: #fff0ef;
+      color: #b42318;
+    }
+
+    .scanner-status {
+      text-align: center;
+      margin-top: 14px;
+      color: #718096;
+      font-size: 13px;
+    }
+
+    .note {
+      text-align: center;
+      color: #8291a2;
+      font-size: 12px;
+      margin-top: 22px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 600px) {
+      .checkin-card {
+        padding: 22px;
+      }
+
+      .heading h1 {
+        font-size: 25px;
+      }
+
+      header {
+        padding: 18px 5%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>Smart<span>OPD</span></h2>
+  <a class="back-link" href="/">Back to Home</a>
+</header>
+
+<main class="container">
+
+  <div class="heading">
+    <h1>Appointment QR Check-in</h1>
+    <p>Scan the patient's appointment QR code to activate their queue token.</p>
+  </div>
+
+  <section class="checkin-card">
+
+    <div th:if="${success}" class="message success"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="message error"
+         th:text="${error}"></div>
+
+    <h3 class="scanner-title">Scan Patient QR Code</h3>
+
+    <div id="reader"></div>
+
+    <div class="scanner-actions">
+      <button type="button" class="start-btn" onclick="startScanner()">
+        Start Camera
+      </button>
+
+      <button type="button" class="stop-btn" onclick="stopScanner()">
+        Stop Camera
+      </button>
+    </div>
+
+    <p class="scanner-status" id="scannerStatus">
+      Camera is currently stopped.
+    </p>
+
+    <div class="divider">OR ENTER TOKEN MANUALLY</div>
+
+    <form th:action="@{/staff/qr-check-in}" method="post">
+
+      <label for="qrToken">Appointment QR Token</label>
+
+      <input
+              type="text"
+              id="qrToken"
+              name="qrToken"
+              placeholder="Enter or scan appointment token"
+              required
+              autocomplete="off"
+      >
+
+      <button type="submit" class="submit-btn">
+        Verify & Check In
+      </button>
+
+    </form>
+
+    <p class="note">
+      Only authorized staff can check in appointments.
+      Each appointment QR code can be used only once.
+      Camera access requires a secure connection or localhost.
+    </p>
+
+  </section>
+
+</main>
+
+<script>
+  let scanner = null;
+  let scannerRunning = false;
+
+  async function startScanner() {
+
+    if (scannerRunning) return;
+
+    if (typeof Html5Qrcode === "undefined") {
+      document.getElementById("scannerStatus").textContent =
+              "Scanner library could not load. Please enter the token manually.";
+      return;
+    }
+
+    scanner = new Html5Qrcode("reader");
+
+    try {
+      await scanner.start(
+              { facingMode: "environment" },
+              {
+                fps: 10,
+                qrbox: { width: 250, height: 250 }
+              },
+              async function(decodedText) {
+
+                document.getElementById("qrToken").value = decodedText;
+
+                document.getElementById("scannerStatus").textContent =
+                        "QR code detected. Submitting for verification...";
+
+                await stopScanner();
+
+                document.querySelector("form").requestSubmit();
+              },
+              function() {
+                // Ignore individual unsuccessful scan frames.
+              }
+      );
+
+      scannerRunning = true;
+
+      document.getElementById("scannerStatus").textContent =
+              "Camera is active. Point it at the appointment QR code.";
+
+    } catch (error) {
+
+      document.getElementById("scannerStatus").textContent =
+              "Unable to access camera. Check browser camera permissions or enter the token manually.";
+
+      scanner = null;
+    }
+  }
+
+  async function stopScanner() {
+
+    if (scanner && scannerRunning) {
+      try {
+        await scanner.stop();
+        await scanner.clear();
+      } catch (error) {
+        console.error("Scanner stop error:", error);
+      }
+    }
+
+    scannerRunning = false;
+    scanner = null;
+
+    document.getElementById("scannerStatus").textContent =
+            "Camera is currently stopped.";
+  }
+</script>
+
+</body>
+</html>

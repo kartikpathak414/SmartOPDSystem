@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartOPD - Pending Verifications</title>
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<div class="container">
+  <h1>Pending Verification Reviews</h1>
+  <p>Applications that need additional verification.</p>
+
+  <div th:if="${#lists.isEmpty(pendingReviews)}">
+    <p>No applications currently need manual review.</p>
+  </div>
+
+  <table th:if="${!#lists.isEmpty(pendingReviews)}">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Applicant Type</th>
+      <th>Status</th>
+      <th>Risk Score</th>
+      <th>Review Reason</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="item : ${pendingReviews}">
+      <td th:text="${item.id}"></td>
+      <td th:text="${item.applicantType}"></td>
+      <td th:text="${item.verificationStatus}"></td>
+      <td th:text="${item.riskScore != null ? item.riskScore : 'Not available'}"></td>
+      <td th:text="${item.reviewReason != null ? item.reviewReason : 'Not provided'}"></td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>My Profile | SmartOPD</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef5fc;
+      color: #19365b;
+    }
+
+    .navbar {
+      background: white;
+      padding: 20px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      font-size: 27px;
+      font-weight: bold;
+      color: #1266a8;
+    }
+
+    .logo span {
+      color: #22a6c7;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #23466b;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #087fd0;
+    }
+
+    .profile-container {
+      max-width: 950px;
+      margin: 55px auto;
+      padding: 35px;
+      background: white;
+      border-radius: 25px;
+      box-shadow: 0 12px 35px rgba(35,75,120,0.09);
+    }
+
+    .profile-header {
+      background: linear-gradient(120deg, #dff1ff, #c5e4ff);
+      border-radius: 20px;
+      padding: 35px 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 35px;
+      flex-wrap: wrap;
+      text-align: left;
+    }
+
+    .avatar {
+      width: 125px;
+      height: 125px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 65px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    .profile-header h1 {
+      font-size: 40px;
+      margin: 0 0 10px;
+      color: #10477f;
+    }
+
+    .profile-header p {
+      font-size: 17px;
+      margin: 0;
+      color: #496681;
+    }
+
+    .section-heading {
+      margin: 35px 0 20px;
+      font-size: 23px;
+    }
+
+    .details {
+      display: grid;
+      gap: 16px;
+    }
+
+    .detail-card {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: 23px;
+      background: #f5f9ff;
+      border: 1px solid #e5eef9;
+      border-radius: 16px;
+      transition: 0.25s;
+    }
+
+    .detail-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 18px rgba(30,90,150,0.09);
+    }
+
+    .detail-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 27px;
+      flex-shrink: 0;
+    }
+
+    .blue {
+      background: #dceeff;
+    }
+
+    .green {
+      background: #d9f8ed;
+    }
+
+    .purple {
+      background: #eee4ff;
+    }
+
+    .detail-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .detail-info h3 {
+      margin: 0 0 8px;
+      color: #1679bd;
+      font-size: 17px;
+    }
+
+    .detail-info p {
+      margin: 0;
+      font-size: 18px;
+      color: #253b58;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-actions {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 35px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      background: linear-gradient(120deg, #0878cf, #24a6c9);
+      color: white;
+      padding: 16px 35px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      transition: 0.25s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(0,110,190,0.2);
+    }
+
+    .footer-text {
+      text-align: center;
+      color: #8192a7;
+      font-size: 13px;
+      margin-top: 30px;
+    }
+
+    @media(max-width: 600px) {
+      .profile-container {
+        margin: 20px 12px;
+        padding: 18px;
+      }
+
+      .profile-header {
+        text-align: center;
+        gap: 18px;
+      }
+
+      .profile-header h1 {
+        font-size: 30px;
+      }
+
+      .detail-card {
+        padding: 16px;
+        gap: 13px;
+      }
+
+      .detail-info p {
+        font-size: 15px;
+      }
+
+      .navbar {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Navigation Bar -->
+<header class="navbar">
+
+  <div class="logo">
+    Smart<span>OPD</span>
+  </div>
+
+  <nav class="nav-links">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/book-appointment">Book Appointment</a>
+    <a href="/my-appointments">My Appointments</a>
+    <a href="/profile" class="active">My Profile</a>
+  </nav>
+
+</header>
+
+
+<!-- Profile Section -->
+<div class="profile-container">
+
+  <div class="profile-header">
+
+    <div class="avatar">👤</div>
+
+    <div>
+      <h1>My Profile</h1>
+      <p>Manage and view your personal information.</p>
+    </div>
+
+  </div>
+
+
+  <h2 class="section-heading">Personal Information</h2>
+
+  <div class="details">
+
+    <div class="detail-card">
+
+      <div class="detail-icon blue">👤</div>
+
+      <div class="detail-info">
+        <h3>Full Name</h3>
+        <p th:text="${patient.fullName}">Patient Name</p>
+      </div>
+
+    </div>
+
+
+    <div class="detail-card">
+
+      <div class="detail-icon green">✉️</div>
+
+      <div class="detail-info">
+        <h3>Email Address</h3>
+        <p th:text="${patient.email}">patient@example.com</p>
+      </div>
+
+    </div>
+
+
+    <div class="detail-card">
+
+      <div class="detail-icon purple">📞</div>
+
+      <div class="detail-info">
+        <h3>Phone Number</h3>
+        <p th:text="${patient.phone}">9876543210</p>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="profile-actions">
+
+    <a href="/dashboard" class="back-btn">
+      ← Back to Dashboard
+    </a>
+
+  </div>
+
+  <p class="footer-text">
+    SmartOPD | Smart Hospital. Smart Care.
+  </p>
+
+</div>
+
+</body>
+</html>

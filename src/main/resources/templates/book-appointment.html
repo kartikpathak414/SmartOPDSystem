@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Book Appointment - SmartOPD</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+
+  <style>
+    .booking-field {
+      margin-bottom: 18px;
+    }
+
+    .booking-field label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .booking-field select,
+    .booking-field input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+
+    .booking-field select:disabled {
+      background: #eee;
+      cursor: not-allowed;
+    }
+
+    .field-message {
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .error-message {
+      color: #d93025;
+    }
+
+    .success-message {
+      color: green;
+    }
+
+    #confirmButton:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="register-container">
+
+  <h1>Book Your Appointment</h1>
+
+  <p>
+    Select your department, preferred doctor,
+    appointment date and time.
+  </p>
+
+  <div style="background:#e8f7f5;padding:15px;
+                border-radius:8px;margin:20px 0;">
+
+    <h3 style="color:#087e74;margin-top:0;">
+      Selected Hospital
+    </h3>
+
+    <p>
+      <strong th:text="${hospital.name}">Hospital Name</strong>
+    </p>
+
+    <p th:text="${hospital.city}">City</p>
+
+    <p th:text="${hospital.address}">Address</p>
+
+  </div>
+
+  <p th:if="${success}"
+     th:text="${success}"
+     class="success-message">
+  </p>
+
+  <p th:if="${error}"
+     th:text="${error}"
+     class="error-message">
+  </p>
+
+  <form th:action="@{/book-appointment}" method="post">
+
+    <input type="hidden"
+           th:name="${_csrf.parameterName}"
+           th:value="${_csrf.token}">
+
+    <input type="hidden"
+           name="hospitalId"
+           id="hospitalId"
+           th:value="${hospital.id}">
+
+    <div class="booking-field">
+
+      <label for="departmentId">
+        Select Department
+      </label>
+
+      <select name="departmentId"
+              id="departmentId"
+              required>
+
+        <option value="">Choose Department</option>
+
+        <option th:each="department : ${departments}"
+                th:value="${department.id}"
+                th:text="${department.name}">
+        </option>
+
+      </select>
+
+    </div>
+
+    <div class="booking-field">
+
+      <label for="doctorId">
+        Select Preferred Doctor
+      </label>
+
+      <select name="doctorId"
+              id="doctorId"
+              th:attr="data-doctors-url=@{/appointment/doctors}"
+              disabled
+              required>
+
+        <option value="">First select a department</option>
+
+      </select>
+
+      <p id="doctorMessage" class="field-message">
+        Select a department to view approved doctors.
+      </p>
+
+      <p id="doctorError"
+         class="field-message error-message">
+      </p>
+
+    </div>
+
+    <div class="booking-field">
+
+      <label for="appointmentDate">
+        Appointment Date
+      </label>
+
+      <input type="date"
+             name="appointmentDate"
+             id="appointmentDate"
+             th:attr="min=${minDate}"
+             required>
+
+    </div>
+
+    <div class="booking-field">
+
+      <label for="appointmentTime">
+        Appointment Time
+      </label>
+
+      <input type="time"
+             name="appointmentTime"
+             id="appointmentTime"
+             required>
+
+    </div>
+
+    <button type="submit"
+            id="confirmButton"
+            disabled>
+      Confirm Appointment
+    </button>
+
+  </form>
+
+  <p>
+    <a th:href="@{/search-hospitals}">
+      Choose Another Hospital
+    </a>
+  </p>
+
+  <p>
+    <a th:href="@{/dashboard}">
+      Back to Dashboard
+    </a>
+  </p>
+
+</div>
+
+<script th:inline="javascript">
+
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const hospitalId =
+            document.getElementById("hospitalId").value;
+
+    const departmentSelect =
+            document.getElementById("departmentId");
+
+    const doctorSelect =
+            document.getElementById("doctorId");
+
+    const doctorMessage =
+            document.getElementById("doctorMessage");
+
+    const doctorError =
+            document.getElementById("doctorError");
+
+    const confirmButton =
+            document.getElementById("confirmButton");
+
+    const appointmentForm =
+            document.querySelector("form");
+
+    const doctorsUrl = doctorSelect.dataset.doctorsUrl;
+
+    departmentSelect.addEventListener("change", async function () {
+
+      const departmentId = this.value;
+
+      doctorSelect.innerHTML =
+              '<option value="">Loading doctors...</option>';
+
+      doctorSelect.disabled = true;
+      confirmButton.disabled = true;
+
+      doctorMessage.textContent = "";
+      doctorError.textContent = "";
+
+      if (!departmentId) {
+
+        doctorSelect.innerHTML =
+                '<option value="">First select a department</option>';
+
+        doctorMessage.textContent =
+                "Select a department to view approved doctors.";
+
+        return;
+      }
+
+      try {
+
+        const url = new URL(
+                doctorsUrl,
+                window.location.origin
+        );
+
+        url.searchParams.set("hospitalId", hospitalId);
+        url.searchParams.set("departmentId", departmentId);
+
+        const response = await fetch(url, {
+          method: "GET",
+          headers: {
+            "Accept": "application/json"
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error("Unable to load doctors.");
+        }
+
+        const doctors = await response.json();
+
+        doctorSelect.innerHTML =
+                '<option value="">Choose Your Doctor</option>';
+
+        if (!Array.isArray(doctors) || doctors.length === 0) {
+
+          doctorSelect.innerHTML =
+                  '<option value="">No approved doctors available</option>';
+
+          doctorMessage.textContent =
+                  "No approved doctors are currently available.";
+
+          return;
+        }
+
+        doctors.forEach(function (doctor) {
+
+          const option = document.createElement("option");
+
+          option.value = doctor.id;
+          option.textContent = doctor.fullName;
+
+          doctorSelect.appendChild(option);
+
+        });
+
+        doctorSelect.disabled = false;
+
+        doctorMessage.textContent =
+                doctors.length + " approved doctor(s) available.";
+
+      } catch (error) {
+
+        doctorSelect.innerHTML =
+                '<option value="">Unable to load doctors</option>';
+
+        doctorError.textContent =
+                "Could not load doctors. Please try again.";
+
+        console.error(error);
+      }
+    });
+
+    doctorSelect.addEventListener("change", function () {
+
+      confirmButton.disabled = !this.value;
+
+    });
+
+    appointmentForm.addEventListener("submit", function (event) {
+
+      if (!hospitalId ||
+              !departmentSelect.value ||
+              !doctorSelect.value) {
+
+        event.preventDefault();
+
+        doctorError.textContent =
+                "Please select a hospital, department and doctor.";
+
+        return;
+      }
+
+      if (!appointmentForm.reportValidity()) {
+        event.preventDefault();
+        return;
+      }
+
+      confirmButton.disabled = true;
+      confirmButton.textContent = "Booking...";
+    });
+
+  });
+
+</script>
+
+</body>
+</html>

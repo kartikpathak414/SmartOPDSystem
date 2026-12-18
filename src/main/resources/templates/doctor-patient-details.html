@@ -1,0 +1,938 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patient Medical Details | SmartOPD</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f3f7fb;
+      color: #263445;
+      padding: 28px;
+    }
+
+    .container {
+      max-width: 1250px;
+      margin: auto;
+    }
+
+    .header {
+      background: linear-gradient(120deg, #087f82, #13a399);
+      color: white;
+      padding: 28px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+
+    .header h1 {
+      margin: 0 0 10px;
+    }
+
+    .back-button {
+      display: inline-block;
+      margin-top: 18px;
+      background: white;
+      color: #087f82;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+      overflow-x: auto;
+    }
+
+    .card h2 {
+      color: #087f82;
+      margin: 0 0 20px;
+      font-size: 20px;
+    }
+
+    .patient-grid, .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .info-item {
+      padding: 14px;
+      background: #f5f9fa;
+      border-radius: 9px;
+    }
+
+    .info-item label {
+      display: block;
+      color: #718096;
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .info-item p {
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .action-card {
+      padding: 22px;
+      border: 1px solid #e3ebee;
+      border-radius: 12px;
+      background: #f9fcfd;
+    }
+
+    .action-card h3 {
+      margin: 0 0 10px;
+      color: #087f82;
+    }
+
+    .action-card p {
+      color: #718096;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .action-button {
+      display: inline-block;
+      padding: 11px 16px;
+      color: white;
+      background: #087f82;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .prescription-button {
+      background: #7540d8;
+    }
+
+    .report-button {
+      background: #2563eb;
+    }
+
+    .print-button {
+      display: inline-block;
+      padding: 10px 15px;
+      color: white;
+      background: #087f82;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .print-button:hover {
+      opacity: 0.88;
+    }
+
+    .prescription-print-button {
+      background: #7540d8;
+    }
+
+    .report-print-button {
+      background: #2563eb;
+    }
+
+    .notice {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 15px;
+      border-radius: 7px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+      color: #1e40af;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: left;
+      border-bottom: 1px solid #edf0f3;
+      font-size: 14px;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    th {
+      background: #f3f8f8;
+      color: #087f82;
+    }
+
+    .empty {
+      color: #718096;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .record {
+      border: 1px solid #e3ebee;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+
+    .record h3 {
+      color: #087f82;
+      margin: 0 0 14px;
+    }
+
+    .record p {
+      margin: 9px 0;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .record-meta {
+      background: #f5f9fa;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+
+    .prescription-record {
+      border: 1px solid #ddd4f5;
+      border-left: 5px solid #7540d8;
+      border-radius: 11px;
+      padding: 22px;
+      margin-bottom: 20px;
+      background: #fff;
+    }
+
+    .prescription-record h3 {
+      color: #7540d8;
+      margin: 0 0 15px;
+    }
+
+    .prescription-meta {
+      background: #f7f4ff;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+
+    .prescription-meta p {
+      margin: 7px 0;
+      line-height: 1.5;
+    }
+
+    .prescription-section {
+      margin-top: 18px;
+    }
+
+    .prescription-section h4 {
+      color: #7540d8;
+      margin: 0 0 12px;
+    }
+
+    .medicine-card {
+      background: #f8faff;
+      border: 1px solid #e3e8f5;
+      border-radius: 9px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .medicine-card h5 {
+      margin: 0 0 12px;
+      color: #263445;
+      font-size: 15px;
+    }
+
+    .medicine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .medicine-detail {
+      background: white;
+      padding: 10px;
+      border-radius: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .medicine-detail label {
+      display: block;
+      color: #718096;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .medicine-detail span {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .clinical-detail {
+      background: #f7f9fc;
+      padding: 13px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .clinical-detail strong {
+      color: #374151;
+    }
+
+    .muted {
+      color: #718096;
+    }
+
+    @media(max-width: 600px) {
+      body {
+        padding: 13px;
+      }
+
+      .card {
+        padding: 17px;
+      }
+
+      .prescription-record {
+        padding: 15px;
+      }
+    }
+
+    /* PRINT ONLY MEDICAL HISTORY SECTION */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+      }
+
+      body * {
+        visibility: hidden;
+      }
+
+      #medical-history-section,
+      #medical-history-section * {
+        visibility: visible;
+      }
+
+      #medical-history-section {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none;
+        margin: 0;
+        padding: 15px;
+        overflow: visible;
+      }
+
+      #medical-history-section .print-button {
+        display: none;
+      }
+
+      .record {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Patient Medical Details</h1>
+
+    <p>
+      Complete patient information, consultation history,
+      prescriptions and diagnostic reports.
+    </p>
+
+    <a th:href="@{/doctor/patients}" class="back-button">
+      ← Back to Patient Directory
+    </a>
+  </div>
+
+  <!-- PATIENT INFORMATION -->
+  <div class="card">
+    <h2>Personal Information</h2>
+
+    <div class="patient-grid">
+
+      <div class="info-item">
+        <label>Patient ID</label>
+        <p th:text="${patient.id}"></p>
+      </div>
+
+      <div class="info-item">
+        <label>Full Name</label>
+        <p th:text="${patient.fullName}"></p>
+      </div>
+
+      <div class="info-item">
+        <label>Email Address</label>
+        <p th:text="${patient.email}"></p>
+      </div>
+
+      <div class="info-item">
+        <label>Phone Number</label>
+        <p th:text="${patient.phone}"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DOCTOR WORKSPACE -->
+  <div class="card">
+
+    <h2>Doctor Clinical Workspace</h2>
+
+    <div class="notice">
+      <strong>Hospital-wide medical history</strong>
+      <br>
+      Authorized doctors from different departments of the same
+      hospital can access the patient's available medical records,
+      prescriptions and reports. Records remain attributed to
+      the doctor who created or uploaded them.
+    </div>
+
+    <div class="action-grid">
+
+      <div class="action-card">
+        <h3>Medical History</h3>
+
+        <p>
+          Record symptoms, diagnosis, allergies,
+          previous medical history and clinical notes.
+        </p>
+
+        <a th:href="@{/doctor/patients/{id}/medical-records/new(id=${patient.id})}"
+           class="action-button">
+          Add Medical History
+        </a>
+      </div>
+
+      <div class="action-card">
+        <h3>E-Prescriptions</h3>
+
+        <p>
+          Create digital prescriptions using an existing
+          consultation record from the hospital.
+        </p>
+
+        <a th:href="@{/doctor/patients/{id}/prescriptions/new(id=${patient.id})}"
+           class="action-button prescription-button">
+          Create E-Prescription
+        </a>
+      </div>
+
+      <div class="action-card">
+        <h3>Medical Reports</h3>
+
+        <p>
+          Upload laboratory reports, blood tests,
+          X-rays, MRI, CT scans and other medical documents.
+        </p>
+
+        <a th:href="@{/doctor/patients/{id}/reports/new(id=${patient.id})}"
+           class="action-button report-button">
+          Upload Medical Report
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- APPOINTMENT HISTORY -->
+  <div class="card">
+
+    <h2>Appointment History</h2>
+
+    <table th:if="${not #lists.isEmpty(appointments)}">
+
+      <thead>
+      <tr>
+        <th>Appointment ID</th>
+        <th>Department</th>
+        <th>Assigned Doctor</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Status</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr th:each="appointment : ${appointments}">
+
+        <td th:text="${appointment.id}"></td>
+
+        <td th:text="${appointment.department != null
+                    ? appointment.department.name : 'Not available'}">
+        </td>
+
+        <td th:text="${appointment.doctor != null
+                    ? appointment.doctor.fullName : 'Not assigned'}">
+        </td>
+
+        <td th:text="${appointment.appointmentDate}"></td>
+
+        <td th:text="${appointment.appointmentTime}"></td>
+
+        <td th:text="${appointment.status}"></td>
+
+      </tr>
+      </tbody>
+
+    </table>
+
+    <div class="empty" th:if="${#lists.isEmpty(appointments)}">
+      No appointment history available.
+    </div>
+
+  </div>
+
+  <!-- MEDICAL HISTORY -->
+  <div class="card" id="medical-history-section">
+
+    <h2>Medical History & Consultation Records</h2>
+
+    <button type="button"
+            class="print-button"
+            onclick="window.print()">
+      🖨️ Print Medical History
+    </button>
+
+    <div th:each="record : ${medicalRecords}" class="record">
+
+      <h3>
+        Consultation Record #
+        <span th:text="${record.id}"></span>
+      </h3>
+
+      <div class="record-meta">
+
+        <p>
+          <strong>Consultation Date:</strong>
+
+          <span th:text="${record.consultationDate != null
+                        ? #temporals.format(record.consultationDate,
+                        'dd-MM-yyyy HH:mm') : 'Not available'}">
+          </span>
+        </p>
+
+        <p>
+          <strong>Created By Doctor:</strong>
+
+          <span th:text="${record.doctor != null
+                        ? record.doctor.fullName : 'Not available'}">
+          </span>
+        </p>
+
+        <p>
+          <strong>Department:</strong>
+
+          <span th:text="${record.doctor != null
+                        and record.doctor.department != null
+                        ? record.doctor.department.name
+                        : 'Not available'}">
+          </span>
+        </p>
+
+      </div>
+
+      <p>
+        <strong>Symptoms:</strong>
+
+        <span th:text="${record.symptoms != null
+                    and !record.symptoms.isEmpty()
+                    ? record.symptoms : 'Not recorded'}">
+        </span>
+      </p>
+
+      <p>
+        <strong>Diagnosis:</strong>
+
+        <span th:text="${record.diagnosis != null
+                    and !record.diagnosis.isEmpty()
+                    ? record.diagnosis : 'Not recorded'}">
+        </span>
+      </p>
+
+      <p>
+        <strong>Allergies:</strong>
+
+        <span th:text="${record.allergies != null
+                    and !record.allergies.isEmpty()
+                    ? record.allergies : 'Not recorded'}">
+        </span>
+      </p>
+
+      <p>
+        <strong>Previous Medical History:</strong>
+
+        <span th:text="${record.medicalHistory != null
+                    and !record.medicalHistory.isEmpty()
+                    ? record.medicalHistory : 'Not recorded'}">
+        </span>
+      </p>
+
+      <p>
+        <strong>Clinical Notes:</strong>
+
+        <span th:text="${record.clinicalNotes != null
+                    and !record.clinicalNotes.isEmpty()
+                    ? record.clinicalNotes : 'Not recorded'}">
+        </span>
+      </p>
+
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(medicalRecords)}">
+      No medical records available.
+    </div>
+
+  </div>
+
+  <!-- COMPLETE E-PRESCRIPTION HISTORY -->
+  <div class="card">
+
+    <h2>E-Prescriptions & Prescription History</h2>
+
+    <div th:each="prescription : ${prescriptions}"
+         class="prescription-record">
+
+      <h3>
+        E-Prescription #
+        <span th:text="${prescription.id}"></span>
+      </h3>
+
+      <div class="prescription-meta">
+
+        <p>
+          <strong>Prescription Date:</strong>
+
+          <span th:text="${prescription.prescribedAt != null
+                        ? #temporals.format(prescription.prescribedAt,
+                        'dd-MM-yyyy HH:mm') : 'Not available'}">
+          </span>
+        </p>
+
+        <p>
+          <strong>Prescribing Doctor:</strong>
+
+          <span th:text="${prescription.doctor != null
+                        ? prescription.doctor.fullName
+                        : 'Not available'}">
+          </span>
+        </p>
+
+        <p>
+          <strong>Doctor's Department:</strong>
+
+          <span th:text="${prescription.doctor != null
+                        and prescription.doctor.department != null
+                        ? prescription.doctor.department.name
+                        : 'Not available'}">
+          </span>
+        </p>
+
+        <p>
+          <strong>Medical Record:</strong>
+
+          <span th:text="${prescription.medicalRecord != null
+                        ? 'Record #' + prescription.medicalRecord.id
+                        : 'Not linked'}">
+          </span>
+        </p>
+
+      </div>
+
+      <div class="prescription-section">
+
+        <h4>Diagnosis</h4>
+
+        <div class="clinical-detail">
+          <span th:text="${prescription.diagnosis != null
+                        and !prescription.diagnosis.isEmpty()
+                        ? prescription.diagnosis
+                        : 'Not recorded'}">
+          </span>
+        </div>
+
+      </div>
+
+      <div class="prescription-section">
+
+        <h4>Prescribed Medicines</h4>
+
+        <div th:if="${prescription.medicines != null
+                     and !#lists.isEmpty(prescription.medicines)}">
+
+          <div th:each="medicine, medicineStat : ${prescription.medicines}"
+               class="medicine-card">
+
+            <h5>
+              Medicine
+              <span th:text="${medicineStat.count}"></span>:
+              <span th:text="${medicine.medicineName}"></span>
+            </h5>
+
+            <div class="medicine-grid">
+
+              <div class="medicine-detail">
+                <label>Dosage</label>
+                <span th:text="${medicine.dosage ?: 'Not specified'}"></span>
+              </div>
+
+              <div class="medicine-detail">
+                <label>Frequency</label>
+                <span th:text="${medicine.frequency ?: 'Not specified'}"></span>
+              </div>
+
+              <div class="medicine-detail">
+                <label>Duration</label>
+                <span th:text="${medicine.duration ?: 'Not specified'}"></span>
+              </div>
+
+              <div class="medicine-detail">
+                <label>Instructions</label>
+                <span th:text="${medicine.instructions ?: 'No instructions'}"></span>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <div th:if="${prescription.medicines == null
+                     or #lists.isEmpty(prescription.medicines)}">
+
+          <div class="medicine-card">
+
+            <h5>
+              <span th:text="${prescription.medicineName
+                            ?: 'Medicine information unavailable'}">
+              </span>
+            </h5>
+
+            <div class="medicine-grid">
+
+              <div class="medicine-detail">
+                <label>Dosage</label>
+                <span th:text="${prescription.dosage ?: 'Not specified'}"></span>
+              </div>
+
+              <div class="medicine-detail">
+                <label>Frequency</label>
+                <span th:text="${prescription.frequency ?: 'Not specified'}"></span>
+              </div>
+
+              <div class="medicine-detail">
+                <label>Duration</label>
+                <span th:text="${prescription.duration ?: 'Not specified'}"></span>
+              </div>
+
+              <div class="medicine-detail">
+                <label>Instructions</label>
+                <span th:text="${prescription.instructions ?: 'No instructions'}"></span>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="prescription-section">
+
+        <h4>Clinical Notes</h4>
+
+        <div class="clinical-detail"
+             th:text="${prescription.clinicalNotes != null
+                       and !prescription.clinicalNotes.isEmpty()
+                       ? prescription.clinicalNotes
+                       : 'No clinical notes recorded.'}">
+        </div>
+
+      </div>
+
+      <div class="prescription-section">
+
+        <h4>Recommended Tests</h4>
+
+        <div class="clinical-detail"
+             th:text="${prescription.recommendedTests != null
+                       and !prescription.recommendedTests.isEmpty()
+                       ? prescription.recommendedTests
+                       : 'No tests recommended.'}">
+        </div>
+
+      </div>
+
+      <div class="prescription-section">
+
+        <h4>Additional Advice</h4>
+
+        <div class="clinical-detail"
+             th:text="${prescription.advice != null
+                       and !prescription.advice.isEmpty()
+                       ? prescription.advice
+                       : 'No additional advice recorded.'}">
+        </div>
+
+      </div>
+
+      <div class="prescription-section">
+
+        <h4>Follow-up</h4>
+
+        <div class="clinical-detail">
+
+          <strong>Follow-up Date:</strong>
+
+          <span th:text="${prescription.followUpDate != null
+                        ? #temporals.format(prescription.followUpDate,
+                        'dd-MM-yyyy')
+                        : 'Not scheduled'}">
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- PRINT THIS PARTICULAR PRESCRIPTION -->
+      <a th:href="@{/doctor/prescriptions/{prescriptionId}/print(
+                    prescriptionId=${prescription.id})}"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="print-button prescription-print-button">
+        🖨️ Print Prescription
+      </a>
+
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(prescriptions)}">
+      No prescriptions available.
+    </div>
+
+  </div>
+
+  <!-- MEDICAL REPORTS -->
+  <div class="card">
+
+    <h2>Laboratory & Medical Reports</h2>
+
+    <table th:if="${not #lists.isEmpty(medicalReports)}">
+
+      <thead>
+      <tr>
+        <th>Report Name</th>
+        <th>Report Type</th>
+        <th>Uploaded By</th>
+        <th>Department</th>
+        <th>Report Date</th>
+        <th>Description</th>
+        <th>Linked Medical Record</th>
+        <th>File Status</th>
+        <th>View / Print Report</th>
+      </tr>
+      </thead>
+
+      <tbody>
+
+      <tr th:each="report : ${medicalReports}">
+
+        <td th:text="${report.reportName}"></td>
+
+        <td th:text="${report.reportType}"></td>
+
+        <td th:text="${report.doctor != null
+                    ? report.doctor.fullName : 'Not available'}">
+        </td>
+
+        <td th:text="${report.doctor != null
+                    and report.doctor.department != null
+                    ? report.doctor.department.name
+                    : 'Not available'}">
+        </td>
+
+        <td th:text="${report.reportDate != null
+                    ? #temporals.format(report.reportDate, 'dd-MM-yyyy')
+                    : 'Not available'}">
+        </td>
+
+        <td th:text="${report.description ?: 'No description'}"></td>
+
+        <td th:text="${report.medicalRecord != null
+                    ? 'Record #' + report.medicalRecord.id
+                    : 'Not linked'}">
+        </td>
+
+        <td>
+          <span th:if="${report.storedFileName != null}">
+            File uploaded
+          </span>
+
+          <span th:if="${report.storedFileName == null}">
+            No file uploaded
+          </span>
+        </td>
+
+        <td>
+
+          <a th:if="${report.storedFileName != null}"
+             th:href="@{/doctor/reports/{reportId}/view(reportId=${report.id})}"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="print-button report-print-button">
+            View / Print Report
+          </a>
+
+          <span class="muted"
+                th:if="${report.storedFileName == null}">
+            Unavailable
+          </span>
+
+        </td>
+
+      </tr>
+
+      </tbody>
+
+    </table>
+
+    <div class="empty" th:if="${#lists.isEmpty(medicalReports)}">
+      No medical reports available.
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>
